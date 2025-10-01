@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Menu, X, MapPin, Calendar, Camera, ShoppingBag, BookOpen, Mail } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Menu, X, MapPin, Calendar, Camera, ShoppingBag, BookOpen, Mail, User, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const { user, userRole, signOut } = useAuth();
+  const navigate = useNavigate();
 
   const navItems = [
     { name: "Home", path: "/", icon: null },
@@ -42,6 +45,29 @@ const Navigation = () => {
                 </Button>
               </Link>
             ))}
+            
+            {/* Desktop Auth Section */}
+            <div className="flex items-center gap-2 ml-4">
+              {user ? (
+                <>
+                  <div className="flex items-center gap-2 text-sm px-3">
+                    <User className="h-4 w-4" />
+                    <span className="text-muted-foreground">
+                      {userRole === 'owner' ? 'Owner' : 'Client'}
+                    </span>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={signOut}>
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Logout
+                  </Button>
+                </>
+              ) : (
+                <Button variant="default" size="sm" onClick={() => navigate('/auth')}>
+                  <User className="h-4 w-4 mr-2" />
+                  Login
+                </Button>
+              )}
+            </div>
           </div>
 
           {/* Mobile Menu Button */}
@@ -65,6 +91,29 @@ const Navigation = () => {
                   </Button>
                 </Link>
               ))}
+              
+              {/* Mobile Auth Section */}
+              <div className="pt-4 mt-4 border-t">
+                {user ? (
+                  <>
+                    <div className="flex items-center gap-2 text-sm mb-3 px-2">
+                      <User className="h-4 w-4" />
+                      <span className="text-muted-foreground">
+                        {userRole === 'owner' ? 'Owner' : 'Client'}
+                      </span>
+                    </div>
+                    <Button variant="outline" size="sm" onClick={() => { signOut(); setIsOpen(false); }} className="w-full">
+                      <LogOut className="h-4 w-4 mr-2" />
+                      Logout
+                    </Button>
+                  </>
+                ) : (
+                  <Button variant="default" size="sm" onClick={() => { navigate('/auth'); setIsOpen(false); }} className="w-full">
+                    <User className="h-4 w-4 mr-2" />
+                    Login
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         )}
