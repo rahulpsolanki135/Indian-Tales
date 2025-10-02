@@ -28,11 +28,13 @@ const Footer = () => {
           {/* Brand Section */}
           <div>
             <div className="flex items-center space-x-2 mb-4">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg">
-                <span className="text-white font-bold text-lg">S</span>
-              </div>
+               <img
+      src="/white logo.png"
+      alt="Logo"
+      className="object-cover w-10 h-10"
+    />
               <div className="flex flex-col">
-                <span className="font-bold text-lg leading-none">Swadeshi</span>
+                <span className="font-bold text-lg leading-none">Indian Tales</span>
                 <span className="text-xs text-white/70 leading-none">Heritage & Culture</span>
               </div>
             </div>
@@ -102,7 +104,7 @@ const Footer = () => {
             <div className="mt-6 space-y-2">
               <div className="flex items-center gap-2 text-sm text-white/70">
                 <Mail className="w-4 h-4" />
-                <span>info@swadeshiheritage.in</span>
+                <span>info@Indiantales.in</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-white/70">
                 <Phone className="w-4 h-4" />
@@ -115,8 +117,8 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="border-t border-white/10 pt-8 mt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-white/60">
-            <p>© 2025 Swadeshi Heritage & Culture. All rights reserved.</p>
-            <p>Developed with ❤️ by <span className="text-primary font-semibold">Techify</span></p>
+            <p>© 2025 Indian Tales Heritage & Culture. All rights reserved.</p>
+            <p>Developed  by <span className="text-primary font-semibold">Techify</span></p>
           </div>
         </div>
       </div>
