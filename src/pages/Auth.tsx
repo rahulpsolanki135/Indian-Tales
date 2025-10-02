@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, User, Building2 } from 'lucide-react';
+import { Loader2, Camera, Heart } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 
@@ -20,7 +20,11 @@ const signUpSchema = z.object({
   email: z.string().trim().email({ message: "Invalid email address" }).max(255),
   password: z.string().min(6, { message: "Password must be at least 6 characters" }).max(100),
   fullName: z.string().trim().min(2, { message: "Full name is required" }).max(100),
-  role: z.enum(['client', 'owner'], { required_error: "Please select a role" }),
+  role: z.enum(['tourist', 'volunteer'], { required_error: "Please select a role" }),
+  location: z.string().optional(),
+  interests: z.array(z.string()).optional(),
+  specialization: z.string().optional(),
+  experienceLevel: z.enum(['beginner', 'intermediate', 'expert']).optional(),
 });
 
 const signInSchema = z.object({
@@ -42,7 +46,11 @@ const Auth = () => {
       email: '',
       password: '',
       fullName: '',
-      role: 'client',
+      role: 'tourist',
+      location: '',
+      interests: [],
+      specialization: '',
+      experienceLevel: 'beginner',
     },
   });
 
@@ -79,15 +87,47 @@ const Auth = () => {
       }
 
       if (data.user) {
-        // Create profile
-        await supabase.from('profiles').insert({
+        // Create profile with heritage-specific fields
+        const { error: profileError } = await supabase.from('profiles').insert({
           user_id: data.user.id,
           full_name: values.fullName,
+          location: values.location || null,
+          interests: values.interests || null,
+          specialization: values.specialization || null,
+          experience_level: values.experienceLevel || null,
         });
+
+        if (profileError) {
+          toast({
+            title: "Profile creation failed",
+            description: profileError.message,
+            variant: "destructive",
+          });
+          return;
+        }
+
+        // Create user role
+        const { error: roleError } = await supabase.from('user_roles').insert({
+          user_id: data.user.id,
+          role: values.role,
+        });
+
+        if (roleError) {
+          toast({
+            title: "Role assignment failed",
+            description: roleError.message,
+            variant: "destructive",
+          });
+          return;
+        }
+
+        const roleMessage = values.role === 'tourist' 
+          ? "Start exploring India's incredible heritage!" 
+          : "Thank you for joining as a heritage guardian!";
 
         toast({
           title: "Success!",
-          description: `Welcome ${values.fullName}! Your account has been created.`,
+          description: `Welcome ${values.fullName}! ${roleMessage}`,
         });
         
         navigate('/');
@@ -146,10 +186,10 @@ const Auth = () => {
         <Card className="w-full max-w-md shadow-elegant">
           <CardHeader className="space-y-1">
             <CardTitle className="text-3xl font-bold text-center text-gradient">
-              Welcome to Swadeshi Heritage
+              Welcome to Indian Tales
             </CardTitle>
             <CardDescription className="text-center">
-              Sign in to explore India's rich cultural heritage
+              Join our community to discover and preserve India's rich cultural heritage
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -263,35 +303,35 @@ const Auth = () => {
                             >
                               <div>
                                 <RadioGroupItem
-                                  value="client"
-                                  id="client"
+                                  value="tourist"
+                                  id="tourist"
                                   className="peer sr-only"
                                 />
                                 <Label
-                                  htmlFor="client"
+                                  htmlFor="tourist"
                                   className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
                                 >
-                                  <User className="mb-3 h-6 w-6" />
-                                  <span className="font-medium">Client</span>
+                                  <Camera className="mb-3 h-6 w-6" />
+                                  <span className="font-medium">Tourist</span>
                                   <span className="text-xs text-muted-foreground text-center mt-1">
-                                    Explorer & Learner
+                                    Heritage Explorer
                                   </span>
                                 </Label>
                               </div>
                               <div>
                                 <RadioGroupItem
-                                  value="owner"
-                                  id="owner"
+                                  value="volunteer"
+                                  id="volunteer"
                                   className="peer sr-only"
                                 />
                                 <Label
-                                  htmlFor="owner"
+                                  htmlFor="volunteer"
                                   className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
                                 >
-                                  <Building2 className="mb-3 h-6 w-6" />
-                                  <span className="font-medium">Owner</span>
+                                  <Heart className="mb-3 h-6 w-6" />
+                                  <span className="font-medium">Volunteer</span>
                                   <span className="text-xs text-muted-foreground text-center mt-1">
-                                    Business & Artisan
+                                    Heritage Guardian
                                   </span>
                                 </Label>
                               </div>
@@ -301,6 +341,36 @@ const Auth = () => {
                         </FormItem>
                       )}
                     />
+
+                    <FormField
+                      control={signUpForm.control}
+                      name="location"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Location (City, State)</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g., Mumbai, Maharashtra" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {signUpForm.watch("role") === "volunteer" && (
+                      <FormField
+                        control={signUpForm.control}
+                        name="specialization"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Area of Expertise</FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g., Architecture, Folk Arts, History" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
 
                     <Button type="submit" className="w-full" disabled={isLoading}>
                       {isLoading ? (

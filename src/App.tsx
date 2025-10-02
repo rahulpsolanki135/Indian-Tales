@@ -1,3 +1,4 @@
+import Navigation from "./components/Navigation"; // Import Navigation component
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,6 +14,7 @@ import Blog from "./pages/Blog";
 import Contact from "./pages/Contact";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
+import ARVR from "./pages/ARVR";  // Import AR/VR page component
 
 const queryClient = new QueryClient();
 
@@ -22,6 +24,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <Navigation />  {/* Navigation shown on all pages */}
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/states" element={<States />} />
@@ -32,6 +35,7 @@ const App = () => (
           <Route path="/blog" element={<Blog />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/ARVR" element={<ARVR />} />  {/* AR/VR route added here */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

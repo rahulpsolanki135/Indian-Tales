@@ -18,24 +18,36 @@ export type Database = {
         Row: {
           avatar_url: string | null
           created_at: string
+          experience_level: string | null
           full_name: string | null
           id: string
+          interests: string[] | null
+          location: string | null
+          specialization: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          experience_level?: string | null
           full_name?: string | null
           id?: string
+          interests?: string[] | null
+          location?: string | null
+          specialization?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
           avatar_url?: string | null
           created_at?: string
+          experience_level?: string | null
           full_name?: string | null
           id?: string
+          interests?: string[] | null
+          location?: string | null
+          specialization?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -83,7 +95,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "client" | "owner"
+      app_role: "tourist" | "volunteer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -211,7 +223,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["client", "owner"],
+      app_role: ["tourist", "volunteer"],
     },
   },
 } as const
