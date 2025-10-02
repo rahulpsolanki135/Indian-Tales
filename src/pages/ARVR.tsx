@@ -2,6 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScanEye, Smartphone, Headphones, Globe, Camera, MapPin, Calendar, Star } from "lucide-react";
+import Cities from "@/components/Cities";
 
 const ARVR = () => {
   const arExperiences = [
@@ -99,6 +100,9 @@ const ARVR = () => {
           </div>
         </div>
       </div>
+
+      {/* Virtual Tours Section */}
+      <Cities />
 
       {/* Features Section */}
       <div className="py-16 px-4">

@@ -1,0 +1,122 @@
+.cityCard {
+  border-radius: 16px;
+  height: 280px;
+  width: 100%;
+  max-width: 320px;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+}
+
+.cityCard:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.cityCard img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.cityCard .name {
+  background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.9) 100%);
+  width: 100%;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  color: white;
+  padding: 20px;
+  font-family: "raleway", sans-serif;
+}
+
+.name span {
+  font-size: 22px;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.name p {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.4;
+  opacity: 0.9;
+  margin: 0;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.container360 {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 85vw;
+  height: 75vh;
+  max-width: 900px;
+  max-height: 600px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  border: 1px solid #ddd;
+}
+
+
+
+.container360 iframe {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  outline: none;
+  border: none;
+}
+
+.container360 #closeBtn {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  font-size: 20px;
+  cursor: pointer;
+  color: #ff6b6b;
+  background: white;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+  border: 1px solid #ddd;
+}
+
+.container360 #closeBtn:hover {
+  color: #ff5252;
+  transform: scale(1.1);
+}
+
+.container360 #closeBtn:active {
+  transform: scale(0.95);
+}
+
+/* Responsive design for mobile devices */
+@media (max-width: 768px) {
+  .container360 {
+    width: 95vw;
+    height: 85vh;
+    border-radius: 8px;
+  }
+  
+  .container360 #closeBtn {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+    top: -8px;
+    right: -8px;
+  }
+}
