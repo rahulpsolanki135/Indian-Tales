@@ -4,28 +4,28 @@ const Cities = () => {
   // Monument data with virtual tour URLs
   const monuments = [
     {
-      url: "https://images.unsplash.com/photo-1548013146-72479768bada?w=500&h=400&fit=crop&crop=center",
+      url: "/tajmahal.jpg",
       name: "Taj Mahal",
       cityDes: "A UNESCO World Heritage site and symbol of eternal love, built in the 17th century by Emperor Shah Jahan",
       cityTitle: "Taj Mahal",
       cityUrl: "https://www.airpano.com/embed.php?3D=taj-mahal-india-2"
     },
     {
-      url: "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=500&h=400&fit=crop&crop=center", 
+      url: "/redfort.jpg", 
       name: "Agra Fort",
       cityDes: "A historic fortified palace showcasing exquisite Mughal architecture and imperial grandeur",
       cityTitle: "Agra Fort",
       cityUrl: "https://www.airpano.com/embed.php?3D=agra-fort-india"
     },
     {
-      url: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=500&h=400&fit=crop&crop=center",
+      url: "/swaminarayan.jpg",
       name: "Swaminarayan Akshardham",
       cityDes: "A magnificent temple complex celebrating Indian culture, spirituality, and architectural excellence",
       cityTitle: "Swaminarayan Akshardham",
       cityUrl: "https://www.airpano.com/embed.php?3D=akshardham-india"
     },
     {
-      url: "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=500&h=400&fit=crop&crop=center",
+      url: "/varanasi.jpg",
       name: "Varanasi",
       cityDes: "One of the world's oldest living cities, a sacred spiritual center on the holy banks of river Ganges",
       cityTitle: "Varanasi",
