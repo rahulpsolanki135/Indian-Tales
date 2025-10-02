@@ -1,27 +1,15 @@
 import { useState } from "react";
 import "./CityCard.css";
-
-interface CityCardProps {
-  url: string;
-  name: string;
-  cityDes: string;
-  cityTitle: string;
-  cityUrl: string;
-}
-
-const CityCard: React.FC<CityCardProps> = ({ url, name, cityDes, cityTitle, cityUrl }) => {
+const CityCard = (props) => {
+  const { url, name, cityDes } = props;
+  const { cityTitle, cityUrl } = props;
   const [isOpen, setIsopen] = useState(false);
-
   function open360() {
     setIsopen(true);
-    document.body.style.overflow = 'hidden';
   }
-
   function close360() {
     setIsopen(false);
-    document.body.style.overflow = 'unset';
-  };
-
+  }
   return (
     <>
       <div className="cityCard" title="click to view 360deg" onClick={open360}>
@@ -42,7 +30,7 @@ const CityCard: React.FC<CityCardProps> = ({ url, name, cityDes, cityTitle, city
           ></iframe>
           <i
             onClick={close360}
-            className="fa-solid fa-times"
+            className="fa-solid fa-circle-xmark"
             id="closeBtn"
           ></i>
         </div>

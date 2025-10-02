@@ -1,6 +1,5 @@
-import CityCard from "@/components/CityCard";
+import CityCard from "./CityCard";
 import { ScanEye, Globe, Sparkles, ArrowRight } from "lucide-react";
-
 const Cities = () => {
   // Monument data with virtual tour URLs
   const monuments = [
@@ -35,84 +34,92 @@ const Cities = () => {
   ];
 
   return (
-    <section className="virtual-tours-section">
-      <div className="tours-container">
-        {/* Decorative Elements */}
-        <div className="floating-elements">
-          <div className="floating-circle circle-1" />
-          <div className="floating-circle circle-2" />
-          <div className="floating-circle circle-3" />
-        </div>
-
-        {/* Header Section */}
-        <div className="tours-header">
-          <div className="header-badge">
-            <Sparkles className="w-4 h-4" />
-            <span>Virtual Tours</span>
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-50">
+      {/* Hero Section */}
+      <div className="relative py-16 md:py-24 px-4 md:px-8">
+        <div className="max-w-7xl mx-auto text-center">
+          <div className="flex items-center justify-center gap-3 mb-6">
+            <ScanEye className="w-10 h-10 text-orange-600" />
+            <Globe className="w-8 h-8 text-orange-500" />
+            <Sparkles className="w-6 h-6 text-orange-400" />
           </div>
           
-          <h1 className="tours-title">
-            <span className="title-main">Immersive 360° & AR/VR Tours</span>
-            <span className="title-highlight">of India's Iconic Monuments</span>
+          <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+            Immersive 360° & AR/VR Tours
+            <span className="block text-orange-600 mt-2">
+              of India's Iconic Monuments
+            </span>
           </h1>
           
-          <p className="tours-description">
-            Step into India's most magnificent heritage sites through cutting-edge virtual reality technology. 
-            Experience detailed 360° views, rich historical narratives, and immersive cultural journeys that 
-            bring ancient wonders to life.
+          <p className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mb-8 leading-relaxed">
+            Step into India's most magnificent heritage sites through cutting-edge virtual
+            reality technology. Experience detailed 360° views, rich historical narratives,
+            and immersive cultural journeys that bring ancient wonders to life.
           </p>
-          
-          <div className="tours-meta">
-            <div className="meta-item">
-              <Globe className="w-4 h-4" />
-              <span>Powered by AirPano</span>
-            </div>
-            <div className="meta-divider">•</div>
-            <div className="meta-item">
-              <ScanEye className="w-4 h-4" />
-              <span>4 Virtual Experiences</span>
-            </div>
-          </div>
-        </div>
 
-        {/* Monument Cards Grid */}
-        <div className="monuments-grid">
-          {monuments.map((monument, index) => (
-            <div 
-              key={monument.name}
-              className="monument-card-wrapper"
-              style={{ 
-                animationDelay: `${index * 150}ms`,
-                '--index': index 
-              } as React.CSSProperties}
-            >
-              <CityCard
-                url={monument.url}
-                name={monument.name}
-                cityDes={monument.cityDes}
-                cityTitle={monument.cityTitle}
-                cityUrl={monument.cityUrl}
-              />
+          <div className="flex items-center justify-center gap-8 mb-12">
+            <div className="flex items-center gap-2 text-gray-600">
+              <Globe className="w-5 h-5 text-orange-500" />
+              <span className="font-medium">Powered by AirPano</span>
             </div>
-          ))}
-        </div>
-
-        {/* Call to Action */}
-        <div className="tours-cta">
-          <div className="cta-content">
-            <h3 className="cta-title">Ready to Begin Your Journey?</h3>
-            <p className="cta-description">
-              Click on any monument above to start your immersive virtual tour experience
-            </p>
-            <div className="cta-button">
-              <span>Explore All Tours</span>
-              <ArrowRight className="w-4 h-4" />
+            <div className="flex items-center gap-2 text-gray-600">
+              <ScanEye className="w-5 h-5 text-orange-500" />
+              <span className="font-medium">4 Virtual Experiences</span>
             </div>
           </div>
         </div>
       </div>
-    </section>
+
+      {/* Virtual Tours Grid */}
+      <div className="pb-20">
+        <div className="max-w-7xl mx-auto px-4 md:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 justify-items-center">
+            {monuments.map((monument, index) => (
+              <div
+                key={monument.name}
+                className="virtual-tour-card"
+                style={{
+                  animationDelay: `${index * 150}ms`,
+                  '--index': index 
+                } as React.CSSProperties}
+              >
+                <CityCard
+                  url={monument.url}
+                  name={monument.name}
+                  cityDes={monument.cityDes}
+                  cityTitle={monument.cityTitle}
+                  cityUrl={monument.cityUrl}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Call to Action */}
+        <div className="text-center mt-16">
+          <div className="max-w-2xl mx-auto px-4">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+              Ready to Begin Your Journey?
+            </h2>
+            <p className="text-lg text-gray-600 mb-8">
+              Click on any monument above to start your immersive virtual
+              exploration of India's incredible heritage.
+            </p>
+            <div className="flex items-center justify-center gap-2 text-orange-600">
+              <span className="font-medium">Start Exploring</span>
+              <ArrowRight className="w-5 h-5" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 
 export default Cities;
+// --- IGNORE ---
+// import { Link, useNavigate } from "react-router-dom";
+// import { Button } from "./ui/button";
+// import { LogOut, User } from "lucide-react";
+// import { useAuth } from "../hooks/useAuth";
+// import { navItems } from "../data/navItems";
