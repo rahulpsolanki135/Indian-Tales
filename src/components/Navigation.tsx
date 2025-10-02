@@ -25,15 +25,20 @@ const Navigation = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2 group">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-md group-hover:shadow-[var(--shadow-glow)] transition-all duration-300">
-              <span className="text-white font-bold text-lg">S</span>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-bold text-lg text-foreground leading-none">Swadeshi</span>
-              <span className="text-xs text-muted-foreground leading-none">Heritage & Culture</span>
-            </div>
-          </Link>
+        <Link to="/" className="flex items-center space-x-2 group">
+  <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center shadow-md group-hover:shadow-[var(--shadow-glow)] transition-all duration-300">
+    <img
+      src="/logo.png"
+      alt="Logo"
+      className="object-cover w-10 h-10"
+    />
+  </div>
+  <div className="flex flex-col">
+    <span className="font-bold text-lg text-foreground leading-none">INDIAN TALES</span>
+    <span className="text-xs text-muted-foreground leading-none">Heritage & Culture</span>
+  </div>
+</Link>
+
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-1">
