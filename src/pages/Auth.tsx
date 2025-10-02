@@ -1,207 +1,234 @@
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { useAuth } from "@/hooks/useAuth";
-import Navigation from "@/components/Navigation";
-import Footer from "@/components/Footer";
+import { useToast } from "@/hooks/use-toast";
+import { z } from "zod";
+import { UserCircle, Store } from "lucide-react";
 
-const signUpSchema = z.object({
-  fullName: z.string().min(2, "Name must be at least 2 characters"),
+const authSchema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
-  role: z.enum(["client", "owner"], {
-    required_error: "Please select a role",
-  }),
+  fullName: z.string().optional(),
 });
-
-const signInSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-});
-
-type SignUpForm = z.infer<typeof signUpSchema>;
-type SignInForm = z.infer<typeof signInSchema>;
 
 const Auth = () => {
-  const [isLoading, setIsLoading] = useState(false);
-  const { signUp, signIn } = useAuth();
-
-  const signUpForm = useForm<SignUpForm>({
-    resolver: zodResolver(signUpSchema),
-    defaultValues: {
-      role: "client",
-    },
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<'client' | 'owner'>('client');
+  
+  const [signUpData, setSignUpData] = useState({
+    email: "",
+    password: "",
+    fullName: "",
+  });
+  
+  const [loginData, setLoginData] = useState({
+    email: "",
+    password: "",
   });
 
-  const signInForm = useForm<SignInForm>({
-    resolver: zodResolver(signInSchema),
-  });
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
 
-  const onSignUp = async (data: SignUpForm) => {
-    setIsLoading(true);
     try {
-      await signUp(data.email, data.password, data.fullName, data.role);
-    } catch (error) {
-      console.error("Sign up error:", error);
+      authSchema.parse(signUpData);
+
+      const redirectUrl = `${window.location.origin}/`;
+      
+      const { error } = await supabase.auth.signUp({
+        email: signUpData.email,
+        password: signUpData.password,
+        options: {
+          emailRedirectTo: redirectUrl,
+          data: {
+            role: selectedRole,
+            full_name: signUpData.fullName,
+          }
+        }
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Success!",
+        description: "Account created successfully. Welcome to Swadeshi Heritage!",
+      });
+      
+      navigate('/');
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create account",
+        variant: "destructive",
+      });
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
-  const onSignIn = async (data: SignInForm) => {
-    setIsLoading(true);
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
     try {
-      await signIn(data.email, data.password);
-    } catch (error) {
-      console.error("Sign in error:", error);
+      authSchema.parse(loginData);
+
+      const { error } = await supabase.auth.signInWithPassword({
+        email: loginData.email,
+        password: loginData.password,
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Welcome back!",
+        description: "Successfully logged in.",
+      });
+      
+      navigate('/');
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to login",
+        variant: "destructive",
+      });
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-subtle">
-      <Navigation />
-      
-      <main className="flex-1 container mx-auto px-4 py-20">
-        <div className="max-w-md mx-auto">
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold gradient-text mb-2">Welcome</h1>
-            <p className="text-muted-foreground">Join our heritage preservation community</p>
-          </div>
-
-          <Card className="border-2 shadow-elegant">
-            <CardHeader>
-              <CardTitle>Get Started</CardTitle>
-              <CardDescription>Sign in to your account or create a new one</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Tabs defaultValue="signin" className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="signin">Sign In</TabsTrigger>
-                  <TabsTrigger value="signup">Sign Up</TabsTrigger>
-                </TabsList>
-
-                <TabsContent value="signin" className="space-y-4">
-                  <form onSubmit={signInForm.handleSubmit(onSignIn)} className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="signin-email">Email</Label>
-                      <Input
-                        id="signin-email"
-                        type="email"
-                        placeholder="name@example.com"
-                        {...signInForm.register("email")}
-                      />
-                      {signInForm.formState.errors.email && (
-                        <p className="text-sm text-destructive">{signInForm.formState.errors.email.message}</p>
-                      )}
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="signin-password">Password</Label>
-                      <Input
-                        id="signin-password"
-                        type="password"
-                        placeholder="••••••••"
-                        {...signInForm.register("password")}
-                      />
-                      {signInForm.formState.errors.password && (
-                        <p className="text-sm text-destructive">{signInForm.formState.errors.password.message}</p>
-                      )}
-                    </div>
-
-                    <Button type="submit" className="w-full" disabled={isLoading}>
-                      {isLoading ? "Signing in..." : "Sign In"}
-                    </Button>
-                  </form>
-                </TabsContent>
-
-                <TabsContent value="signup" className="space-y-4">
-                  <form onSubmit={signUpForm.handleSubmit(onSignUp)} className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="signup-name">Full Name</Label>
-                      <Input
-                        id="signup-name"
-                        type="text"
-                        placeholder="Your full name"
-                        {...signUpForm.register("fullName")}
-                      />
-                      {signUpForm.formState.errors.fullName && (
-                        <p className="text-sm text-destructive">{signUpForm.formState.errors.fullName.message}</p>
-                      )}
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="signup-email">Email</Label>
-                      <Input
-                        id="signup-email"
-                        type="email"
-                        placeholder="name@example.com"
-                        {...signUpForm.register("email")}
-                      />
-                      {signUpForm.formState.errors.email && (
-                        <p className="text-sm text-destructive">{signUpForm.formState.errors.email.message}</p>
-                      )}
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="signup-password">Password</Label>
-                      <Input
-                        id="signup-password"
-                        type="password"
-                        placeholder="••••••••"
-                        {...signUpForm.register("password")}
-                      />
-                      {signUpForm.formState.errors.password && (
-                        <p className="text-sm text-destructive">{signUpForm.formState.errors.password.message}</p>
-                      )}
-                    </div>
-
-                    <div className="space-y-3">
-                      <Label>I am a</Label>
-                      <RadioGroup
-                        defaultValue="client"
-                        onValueChange={(value) => signUpForm.setValue("role", value as "client" | "owner")}
-                      >
-                        <div className="flex items-center space-x-2 p-3 rounded-lg border hover:border-primary transition-colors">
-                          <RadioGroupItem value="client" id="client" />
-                          <Label htmlFor="client" className="flex-1 cursor-pointer">
-                            <div className="font-medium">Client</div>
-                            <div className="text-sm text-muted-foreground">Explore and book heritage tours</div>
-                          </Label>
-                        </div>
-                        <div className="flex items-center space-x-2 p-3 rounded-lg border hover:border-primary transition-colors">
-                          <RadioGroupItem value="owner" id="owner" />
-                          <Label htmlFor="owner" className="flex-1 cursor-pointer">
-                            <div className="font-medium">Owner</div>
-                            <div className="text-sm text-muted-foreground">Manage heritage sites and offerings</div>
-                          </Label>
-                        </div>
-                      </RadioGroup>
-                      {signUpForm.formState.errors.role && (
-                        <p className="text-sm text-destructive">{signUpForm.formState.errors.role.message}</p>
-                      )}
-                    </div>
-
-                    <Button type="submit" className="w-full" disabled={isLoading}>
-                      {isLoading ? "Creating account..." : "Sign Up"}
-                    </Button>
-                  </form>
-                </TabsContent>
-              </Tabs>
-            </CardContent>
-          </Card>
-        </div>
-      </main>
-
-      <Footer />
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary/10 p-4">
+      <Card className="w-full max-w-md shadow-elegant">
+        <CardHeader className="space-y-1 text-center">
+          <CardTitle className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent">
+            Swadeshi Heritage
+          </CardTitle>
+          <CardDescription>
+            Connect with India's rich cultural heritage
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Tabs defaultValue="login" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="login">Login</TabsTrigger>
+              <TabsTrigger value="signup">Sign Up</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="login">
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="login-email">Email</Label>
+                  <Input
+                    id="login-email"
+                    type="email"
+                    placeholder="your@email.com"
+                    value={loginData.email}
+                    onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="login-password">Password</Label>
+                  <Input
+                    id="login-password"
+                    type="password"
+                    placeholder="••••••••"
+                    value={loginData.password}
+                    onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+                    required
+                  />
+                </div>
+                <Button type="submit" className="w-full" disabled={loading}>
+                  {loading ? "Logging in..." : "Login"}
+                </Button>
+              </form>
+            </TabsContent>
+            
+            <TabsContent value="signup">
+              <form onSubmit={handleSignUp} className="space-y-4">
+                <div className="space-y-3 mb-4">
+                  <Label>I am a:</Label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedRole('client')}
+                      className={`p-4 rounded-lg border-2 transition-all ${
+                        selectedRole === 'client'
+                          ? 'border-primary bg-primary/5'
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                    >
+                      <UserCircle className="w-8 h-8 mx-auto mb-2 text-primary" />
+                      <div className="font-semibold">Client</div>
+                      <div className="text-xs text-muted-foreground">Explore Heritage</div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedRole('owner')}
+                      className={`p-4 rounded-lg border-2 transition-all ${
+                        selectedRole === 'owner'
+                          ? 'border-primary bg-primary/5'
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                    >
+                      <Store className="w-8 h-8 mx-auto mb-2 text-primary" />
+                      <div className="font-semibold">Owner</div>
+                      <div className="text-xs text-muted-foreground">Sell Products</div>
+                    </button>
+                  </div>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="signup-name">Full Name</Label>
+                  <Input
+                    id="signup-name"
+                    type="text"
+                    placeholder="Your name"
+                    value={signUpData.fullName}
+                    onChange={(e) => setSignUpData({ ...signUpData, fullName: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="signup-email">Email</Label>
+                  <Input
+                    id="signup-email"
+                    type="email"
+                    placeholder="your@email.com"
+                    value={signUpData.email}
+                    onChange={(e) => setSignUpData({ ...signUpData, email: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="signup-password">Password</Label>
+                  <Input
+                    id="signup-password"
+                    type="password"
+                    placeholder="••••••••"
+                    value={signUpData.password}
+                    onChange={(e) => setSignUpData({ ...signUpData, password: e.target.value })}
+                    required
+                  />
+                </div>
+                <Button type="submit" className="w-full" disabled={loading}>
+                  {loading ? "Creating account..." : "Create Account"}
+                </Button>
+              </form>
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+        <CardFooter className="flex flex-col space-y-2 text-center text-sm text-muted-foreground">
+          <p>By signing up, you agree to explore India's heritage</p>
+        </CardFooter>
+      </Card>
     </div>
   );
 };

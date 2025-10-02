@@ -1,37 +1,32 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 
-interface AuthContextType {
-  user: User | null;
-  session: Session | null;
-  userRole: 'client' | 'owner' | null;
-  loading: boolean;
-  signUp: (email: string, password: string, fullName: string, role: 'client' | 'owner') => Promise<void>;
-  signIn: (email: string, password: string) => Promise<void>;
-  signOut: () => Promise<void>;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+export const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
-  const [userRole, setUserRole] = useState<'client' | 'owner' | null>(null);
   const [loading, setLoading] = useState(true);
+  const [userRole, setUserRole] = useState<'client' | 'owner' | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
+    // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
+      async (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
         
+        // Fetch user role when user logs in
         if (session?.user) {
-          setTimeout(() => {
-            fetchUserRole(session.user.id);
+          setTimeout(async () => {
+            const { data } = await supabase
+              .from('user_roles')
+              .select('role')
+              .eq('user_id', session.user.id)
+              .maybeSingle();
+            
+            setUserRole(data?.role ?? null);
           }, 0);
         } else {
           setUserRole(null);
@@ -39,91 +34,35 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     );
 
+    // Check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
+      
+      // Fetch user role if user exists
       if (session?.user) {
-        fetchUserRole(session.user.id);
+        supabase
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', session.user.id)
+          .maybeSingle()
+          .then(({ data }) => {
+            setUserRole(data?.role ?? null);
+            setLoading(false);
+          });
+      } else {
+        setLoading(false);
       }
-      setLoading(false);
     });
 
     return () => subscription.unsubscribe();
   }, []);
 
-  const fetchUserRole = async (userId: string) => {
-    const { data, error } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', userId)
-      .single();
-    
-    if (data && !error) {
-      setUserRole(data.role as 'client' | 'owner');
-    }
-  };
-
-  const signUp = async (email: string, password: string, fullName: string, role: 'client' | 'owner') => {
-    const redirectUrl = `${window.location.origin}/`;
-    
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: redirectUrl,
-        data: {
-          full_name: fullName,
-          role: role,
-        }
-      }
-    });
-
-    if (error) {
-      toast.error(error.message);
-      throw error;
-    }
-
-    toast.success("Account created successfully!");
-    navigate("/");
-  };
-
-  const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (error) {
-      toast.error(error.message);
-      throw error;
-    }
-
-    toast.success("Logged in successfully!");
-    navigate("/");
-  };
-
   const signOut = async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      toast.error(error.message);
-      throw error;
-    }
-    toast.success("Logged out successfully!");
+    await supabase.auth.signOut();
     setUserRole(null);
-    navigate("/auth");
+    navigate('/auth');
   };
 
-  return (
-    <AuthContext.Provider value={{ user, session, userRole, loading, signUp, signIn, signOut }}>
-      {children}
-    </AuthContext.Provider>
-  );
-};
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
+  return { user, session, loading, userRole, signOut };
 };
