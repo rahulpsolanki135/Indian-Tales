@@ -74,52 +74,81 @@ const Navigation = () => {
             </div>
           </div>
 
-          {/* Mobile Menu Button */}
+          {/* Enhanced Mobile Menu Button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors"
+            className="md:hidden p-2 rounded-lg hover:bg-primary/10 hover:text-primary transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/20"
+            aria-label="Toggle navigation menu"
           >
-            {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            <div className="relative w-6 h-6">
+              {isOpen ? (
+                <X className="w-6 h-6 transform rotate-0 transition-transform duration-200" />
+              ) : (
+                <Menu className="w-6 h-6 transform rotate-0 transition-transform duration-200" />
+              )}
+            </div>
           </button>
         </div>
 
-        {/* Mobile Menu */}
-        {isOpen && (
-          <div className="md:hidden py-4 border-t border-border animate-fade-in">
-            <div className="flex flex-col space-y-2">
-              {navItems.map((item) => (
-                <Link key={item.name} to={item.path} onClick={() => setIsOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start hover:bg-primary/10 hover:text-primary">
-                    {item.icon && <item.icon className="w-4 h-4 mr-2" />}
-                    {item.name}
+        {/* Mobile Menu with Slide Animation */}
+        <div className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
+          isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+        }`}>
+          <div className="py-4 border-t border-border bg-background/95 backdrop-blur-md">
+            <div className="flex flex-col space-y-1">
+              {navItems.map((item, index) => (
+                <Link 
+                  key={item.name} 
+                  to={item.path} 
+                  onClick={() => setIsOpen(false)}
+                  style={{ animationDelay: `${index * 50}ms` }}
+                  className="animate-slide-in"
+                >
+                  <Button variant="ghost" className="w-full justify-start hover:bg-primary/10 hover:text-primary transition-all duration-200 py-3">
+                    {item.icon && <item.icon className="w-4 h-4 mr-3" />}
+                    <span className="text-sm font-medium">{item.name}</span>
                   </Button>
                 </Link>
               ))}
               {/* Mobile Auth Section */}
-              <div className="pt-4 mt-4 border-t">
+              <div className="pt-4 mt-4 border-t border-border/50">
                 {user ? (
                   <>
-                    <div className="flex items-center gap-2 text-sm mb-3 px-2">
-                      <User className="h-4 w-4" />
-                      <span className="text-muted-foreground">
+                    <div className="flex items-center gap-2 text-sm mb-3 px-4 py-2 bg-muted/50 rounded-lg mx-2">
+                      <User className="h-4 w-4 text-primary" />
+                      <span className="text-muted-foreground font-medium">
                         {userRole === 'volunteer' ? 'Heritage Guardian' : 'Heritage Explorer'}
                       </span>
                     </div>
-                    <Button variant="outline" size="sm" onClick={() => { signOut(); setIsOpen(false); }} className="w-full">
-                      <LogOut className="h-4 w-4 mr-2" />
-                      Logout
-                    </Button>
+                    <div className="px-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => { signOut(); setIsOpen(false); }} 
+                        className="w-full py-3 border-destructive/20 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
+                      >
+                        <LogOut className="h-4 w-4 mr-2" />
+                        Logout
+                      </Button>
+                    </div>
                   </>
                 ) : (
-                  <Button variant="default" size="sm" onClick={() => { navigate('/auth'); setIsOpen(false); }} className="w-full">
-                    <User className="h-4 w-4 mr-2" />
-                    Login
-                  </Button>
+                  <div className="px-2">
+                    <Button 
+                      variant="default" 
+                      size="sm" 
+                      onClick={() => { navigate('/auth'); setIsOpen(false); }} 
+                      className="w-full py-3 bg-primary hover:bg-primary/90"
+                    >
+                      <User className="h-4 w-4 mr-2" />
+                      Login
+                    </Button>
+                  </div>
                 )}
               </div>
             </div>
           </div>
-        )}
+        </div>
       </div>
     </nav>
   );
