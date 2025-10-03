@@ -1,71 +1,363 @@
+import { useMemo, useState } from "react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
-import { Camera } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Camera, Filter, Search, Share2, Sparkles } from "lucide-react";
 
-const sampleImages = [
-  { src: "/images/art1.jpg", alt: "Traditional Art 1", title: "Tribal Painting" },
-  { src: "/images/art2.jpg", alt: "Traditional Art 2", title: "Handwoven Craft" },
-  { src: "/images/art3.jpg", alt: "Photography 1", title: "Cultural Festival" },
-  { src: "/images/art4.jpg", alt: "Photography 2", title: "Village Portrait" },
+type GalleryCategory =
+  | "All"
+  | "Art"
+  | "Craft"
+  | "Architecture"
+  | "Photography";
+
+type GalleryItem = {
+  id: string;
+  title: string;
+  description: string;
+  category: Exclude<GalleryCategory, "All">;
+  imageUrl: string;
+  location: string;
+  era?: string;
+  tags: string[];
+};
+
+const galleryItems: GalleryItem[] = [
+  {
+    id: "taj-mahal-dawn",
+    title: "Taj Mahal at Dawn",
+    description:
+      "Soft morning light reveals the intricate marble inlay work of India's most celebrated monument.",
+    category: "Architecture",
+    imageUrl: "/assets/cities/tajmahal.jpg",
+    location: "Agra, Uttar Pradesh",
+    era: "17th Century",
+    tags: ["Mughal", "World Heritage", "Symmetry"],
+  },
+  {
+    id: "varanasi-ghats",
+    title: "Serenity of Varanasi Ghats",
+    description:
+      "Evening aarti rituals along the Ganges showcasing ancient traditions that continue to thrive.",
+    category: "Photography",
+    imageUrl: "/assets/cities/varanasi.jpg",
+    location: "Varanasi, Uttar Pradesh",
+    tags: ["Spirituality", "River", "Festival"],
+  },
+  {
+    id: "swaminarayan-detail",
+    title: "Swaminarayan Mandir Carvings",
+    description:
+      "Hand-carved sandstone pillars depicting mythological narratives with extraordinary precision.",
+    category: "Art",
+    imageUrl: "/assets/cities/swaminarayan.jpg",
+    location: "Ahmedabad, Gujarat",
+    tags: ["Temple", "Stone Carving", "Devotional"],
+  },
+  {
+    id: "ajanta-mural",
+    title: "Ajanta Cave Mural",
+    description:
+      "A restored fresco illustrating the Jataka tales with vivid natural pigments and delicate linework.",
+    category: "Art",
+    imageUrl: "/assets/heritage/ajanta-caves.jpg",
+    location: "Aurangabad, Maharashtra",
+    era: "2nd Century BCE",
+    tags: ["Buddhist", "Fresco", "Narrative"],
+  },
+  {
+    id: "ellora-sculpture",
+    title: "Ellora Kailasa Sculpture",
+    description:
+      "Bas-relief sculpture from the monolithic Kailasa temple, capturing mythic motion in stone.",
+    category: "Craft",
+    imageUrl: "/assets/heritage/ellora-caves.jpg",
+    location: "Aurangabad, Maharashtra",
+    tags: ["Rock-cut", "Shaivite", "UNESCO"],
+  },
+  {
+    id: "agra-fort-perspective",
+    title: "Perspective of Agra Fort",
+    description:
+      "Geometric arches and red sandstone textures create a rhythmic play of light and shadow.",
+    category: "Architecture",
+    imageUrl: "/assets/heritage/agra-fort.jpg",
+    location: "Agra, Uttar Pradesh",
+    tags: ["Fort", "Mughal", "Arches"],
+  },
+  {
+    id: "festival-dance",
+    title: "Classical Dance Performance",
+    description:
+      "Graceful Bharatanatyam movements celebrating seasonal harvest with vibrant costumes and storytelling.",
+    category: "Photography",
+    imageUrl: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1200&q=80",
+    location: "Chennai, Tamil Nadu",
+    tags: ["Dance", "Festival", "Culture"],
+  },
+  {
+    id: "handloom-weaves",
+    title: "Handloom Weaves in Progress",
+    description:
+      "Artisans crafting intricate patterns on traditional looms showcasing centuries-old weaving practices.",
+    category: "Craft",
+    imageUrl: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80",
+    location: "Bhuj, Gujarat",
+    tags: ["Textile", "Artisan", "Handmade"],
+  },
+];
+
+const categories: GalleryCategory[] = [
+  "All",
+  "Art",
+  "Craft",
+  "Architecture",
+  "Photography",
 ];
 
 const Gallery = () => {
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <Navigation />
-      <div className="pt-24 section-padding">
-        <div className="container mx-auto text-center px-4">
-          <div className="inline-flex items-center gap-2 bg-turquoise/10 text-turquoise px-5 py-2 rounded-full mb-4">
-            <Camera className="w-5 h-5" />
-            <span className="font-semibold">Digital Gallery</span>
-          </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold mb-6 animate-fadeIn">
-            Art & Photography Gallery
-          </h1>
-          <p className="text-xl text-muted-foreground mb-10 max-w-xl mx-auto">
-            Explore traditional art, crafts, and cultural treasures - Coming Soon!
-          </p>
-          <div className="bg-muted/30 rounded-2xl p-10 max-w-4xl mx-auto mb-12 shadow-md">
-            <p className="text-lg mb-6">
-              The digital gallery featuring traditional art, photography, and cultural exhibitions will be available here.
-            </p>
-            <button className="bg-turquoise text-white px-6 py-3 rounded-full font-semibold hover:bg-turquoise-dark transition">
-              Notify Me When Live
-            </button>
-          </div>
+  const [selectedCategory, setSelectedCategory] = useState<GalleryCategory>("All");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeItem, setActiveItem] = useState<GalleryItem | null>(null);
 
-          {/* Gallery Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 max-w-6xl mx-auto">
-            {sampleImages.map(({ src, alt, title }) => (
-              <div
-                key={alt}
-                className="overflow-hidden rounded-lg shadow-lg cursor-pointer transform transition duration-300 hover:scale-105 hover:shadow-xl"
-                title={title}
-              >
+  const filteredItems = useMemo(() => {
+    return galleryItems.filter((item) => {
+      const matchesCategory =
+        selectedCategory === "All" || item.category === selectedCategory;
+      const matchesSearch = `${item.title} ${item.location} ${item.tags.join(" ")}`
+        .toLowerCase()
+        .includes(searchTerm.trim().toLowerCase());
+      return matchesCategory && matchesSearch;
+    });
+  }, [selectedCategory, searchTerm]);
+
+  const totalItems = galleryItems.length;
+  const totalLocations = useMemo(
+    () => new Set(galleryItems.map((item) => item.location)).size,
+    []
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      <Navigation />
+      <main className="flex-1 pt-24 pb-20">
+        <section className="section-padding">
+          <div className="container mx-auto px-4">
+            <header className="text-center max-w-3xl mx-auto mb-12">
+              <div className="inline-flex items-center gap-2 bg-turquoise/10 text-turquoise px-4 py-2 rounded-full mb-5 animate-in fade-in slide-in-from-top-2 duration-700">
+                <Camera className="w-5 h-5" />
+                <span className="font-semibold uppercase tracking-wide">Digital Gallery</span>
+              </div>
+              <h1 className="text-4xl md:text-5xl font-extrabold mb-4 text-slate-900 animate-in fade-in slide-in-from-bottom-2 duration-700">
+                Art, Craft & Cultural Moments Captured
+              </h1>
+              <p className="text-lg md:text-xl text-slate-600 leading-relaxed">
+                Immerse yourself in a curated collection that celebrates the timeless artistry of India. Filter by theme, discover hidden stories, and experience heritage through vivid visuals.
+              </p>
+            </header>
+
+            <div className="grid gap-6 lg:grid-cols-[1fr,300px] items-start">
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
+                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+                  <div className="flex flex-wrap gap-2">
+                    {categories.map((category) => (
+                      <Button
+                        key={category}
+                        variant={
+                          category === selectedCategory ? "default" : "outline"
+                        }
+                        className="rounded-full"
+                        onClick={() => setSelectedCategory(category)}
+                      >
+                        <Filter className="mr-2 h-4 w-4" />
+                        {category}
+                      </Button>
+                    ))}
+                  </div>
+                  <div className="relative w-full lg:w-64">
+                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Input
+                      value={searchTerm}
+                      onChange={(event) => setSearchTerm(event.target.value)}
+                      placeholder="Search stories, locations, or tags"
+                      className="pl-9 rounded-full"
+                      aria-label="Search gallery"
+                    />
+                  </div>
+                </div>
+
+                {filteredItems.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-16 text-center">
+                    <Sparkles className="mx-auto mb-4 h-10 w-10 text-turquoise" />
+                    <h3 className="text-xl font-semibold text-slate-900 mb-2">
+                      No matches yet
+                    </h3>
+                    <p className="text-slate-600 max-w-sm mx-auto">
+                      Try adjusting the filters or search query. We’re adding more treasures very soon.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                    {filteredItems.map((item) => (
+                      <article
+                        key={item.id}
+                        className="group flex flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setActiveItem(item)}
+                          className="relative h-56 overflow-hidden"
+                        >
+                          <img
+                            src={item.imageUrl}
+                            alt={item.title}
+                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                            loading="lazy"
+                          />
+                          <span className="absolute bottom-4 right-4 inline-flex items-center gap-1 rounded-full bg-black/70 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white">
+                            {item.category}
+                          </span>
+                        </button>
+                        <div className="flex flex-1 flex-col gap-4 p-6">
+                          <div>
+                            <h3 className="text-xl font-semibold text-slate-900">
+                              {item.title}
+                            </h3>
+                            <p className="text-sm text-slate-500 mt-1">
+                              {item.location}
+                              {item.era ? ` · ${item.era}` : ""}
+                            </p>
+                          </div>
+                          <p className="text-sm text-slate-600 line-clamp-3">
+                            {item.description}
+                          </p>
+                          <div className="mt-auto flex flex-wrap gap-2">
+                            {item.tags.map((tag) => (
+                              <Badge key={tag} variant="secondary" className="rounded-full">
+                                {tag}
+                              </Badge>
+                            ))}
+                          </div>
+                          <div className="pt-2">
+                            <Button
+                              variant="ghost"
+                              className="group-hover:text-turquoise px-0"
+                              onClick={() => setActiveItem(item)}
+                            >
+                              View story
+                              <Share2 className="ml-2 h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <aside className="space-y-6">
+                <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                  <h2 className="text-lg font-semibold text-slate-900 mb-4">
+                    Gallery Highlights
+                  </h2>
+                  <dl className="space-y-3">
+                    <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
+                      <dt className="text-sm text-slate-500">Curated Stories</dt>
+                      <dd className="text-xl font-semibold text-slate-900">
+                        {totalItems}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
+                      <dt className="text-sm text-slate-500">Unique Locations</dt>
+                      <dd className="text-xl font-semibold text-slate-900">
+                        {totalLocations}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
+                      <dt className="text-sm text-slate-500">Featured Disciplines</dt>
+                      <dd className="text-xl font-semibold text-slate-900">
+                        {categories.length - 1}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div className="rounded-2xl border border-turquoise/20 bg-turquoise/5 p-6 shadow-sm">
+                  <h3 className="text-lg font-semibold text-slate-900 mb-2">
+                    Contribute to the Gallery
+                  </h3>
+                  <p className="text-sm text-slate-600 mb-4">
+                    Are you an artist, photographer, or curator? Share your work with the Darohar community and be featured in upcoming drops.
+                  </p>
+                  <div className="flex flex-col gap-2">
+                    <Button className="rounded-full" asChild>
+                      <a href="mailto:hello@darohar.in?subject=Gallery%20Submission">
+                        Submit your work
+                      </a>
+                    </Button>
+                    <Button variant="outline" className="rounded-full">
+                      Join early access list
+                    </Button>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <Footer />
+
+      <Dialog
+        open={Boolean(activeItem)}
+        onOpenChange={(open) => {
+          if (!open) setActiveItem(null);
+        }}
+      >
+        <DialogContent className="max-w-4xl overflow-hidden">
+          {activeItem && (
+            <div className="grid gap-6 md:grid-cols-[3fr,2fr]">
+              <div className="relative overflow-hidden rounded-xl">
                 <img
-                  src={src}
-                  alt={alt}
-                  className="w-full h-48 object-cover"
-                  loading="lazy"
+                  src={activeItem.imageUrl}
+                  alt={activeItem.title}
+                  className="h-full w-full object-cover"
                 />
-                <div className="bg-white p-4">
-                  <h3 className="font-semibold text-gray-900">{title}</h3>
+              </div>
+              <div className="flex flex-col gap-4">
+                <DialogHeader className="space-y-2">
+                  <DialogTitle className="text-2xl font-semibold text-slate-900">
+                    {activeItem.title}
+                  </DialogTitle>
+                  <DialogDescription className="text-sm text-slate-500">
+                    {activeItem.location}
+                    {activeItem.era ? ` · ${activeItem.era}` : ""}
+                  </DialogDescription>
+                </DialogHeader>
+                <p className="text-sm leading-relaxed text-slate-600">
+                  {activeItem.description}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {activeItem.tags.map((tag) => (
+                    <Badge key={tag} variant="secondary" className="rounded-full">
+                      {tag}
+                    </Badge>
+                  ))}
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
-      <Footer />
-      <style jsx>{`
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fadeIn {
-          animation: fadeIn 1s ease forwards;
-        }
-      `}</style>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

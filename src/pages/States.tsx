@@ -1,17 +1,16 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
 import { 
   MapPin, 
-  Camera, 
   Calendar, 
   Crown, 
-  X, 
   Building, 
   ArrowRight, 
   Ruler, 
@@ -20,7 +19,12 @@ import {
   Landmark, 
   Heart, 
   Globe, 
-  Star 
+  Star,
+  Search,
+  Filter,
+  BookmarkPlus,
+  Sparkles,
+  Compass
 } from "lucide-react";
 
 interface StateInfo {
@@ -38,6 +42,74 @@ interface StateInfo {
   area: string;
   population: string;
 }
+
+type GeoZone = "North" | "South" | "East" | "West" | "Central" | "Northeast" | "Union Territory";
+
+const STATE_ZONES: Record<string, GeoZone> = {
+  Gujarat: "West",
+  Rajasthan: "North",
+  Maharashtra: "West",
+  "Tamil Nadu": "South",
+  Kerala: "South",
+  "West Bengal": "East",
+  "Andhra Pradesh": "South",
+  "Arunachal Pradesh": "Northeast",
+  Assam: "Northeast",
+  Bihar: "East",
+  Chhattisgarh: "Central",
+  Goa: "West",
+  Haryana: "North",
+  "Himachal Pradesh": "North",
+  Jharkhand: "East",
+  Karnataka: "South",
+  "Madhya Pradesh": "Central",
+  Manipur: "Northeast",
+  Meghalaya: "Northeast",
+  Mizoram: "Northeast",
+  Nagaland: "Northeast",
+  Odisha: "East",
+  Punjab: "North",
+  Sikkim: "Northeast",
+  Telangana: "South",
+  Tripura: "Northeast",
+  "Uttar Pradesh": "North",
+  Uttarakhand: "North",
+  "Andaman and Nicobar Islands": "Union Territory",
+  Chandigarh: "Union Territory",
+  "Dadra and Nagar Haveli and Daman and Diu": "Union Territory",
+  "Delhi (NCT)": "Union Territory",
+  "Jammu and Kashmir": "Union Territory",
+  Ladakh: "Union Territory",
+  Lakshadweep: "Union Territory",
+  Puducherry: "Union Territory"
+};
+
+const UNION_TERRITORIES = new Set<string>([
+  "Andaman and Nicobar Islands",
+  "Chandigarh",
+  "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi (NCT)",
+  "Jammu and Kashmir",
+  "Ladakh",
+  "Lakshadweep",
+  "Puducherry"
+]);
+
+const ZONE_FILTERS: Array<"All" | GeoZone> = [
+  "All",
+  "North",
+  "South",
+  "East",
+  "West",
+  "Central",
+  "Northeast",
+  "Union Territory"
+];
+
+type EnhancedStateInfo = StateInfo & {
+  zone: GeoZone;
+  type: "State" | "Union Territory";
+};
 
 const stateUTInfo: StateInfo[] = [
   {
@@ -208,13 +280,93 @@ const stateUTInfo: StateInfo[] = [
 ];
 
 const States = () => {
-  const [selectedState, setSelectedState] = useState<StateInfo | null>(null);
+  const [selectedState, setSelectedState] = useState<EnhancedStateInfo | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedZone, setSelectedZone] = useState<"All" | GeoZone>("All");
+  const [selectedLanguage, setSelectedLanguage] = useState("All");
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+  const [favorites, setFavorites] = useState<string[]>([]);
 
-  const handleStateClick = (state: StateInfo) => {
+  const enhancedStates = useMemo<EnhancedStateInfo[]>(
+    () =>
+      stateUTInfo.map(state => {
+        const zone = STATE_ZONES[state.name] ?? (UNION_TERRITORIES.has(state.name) ? "Union Territory" : "North");
+        const type = UNION_TERRITORIES.has(state.name) ? "Union Territory" : "State";
+        return { ...state, zone, type };
+      }),
+    []
+  );
+
+  const languageOptions = useMemo(() => {
+    const languages = new Set<string>();
+    enhancedStates.forEach(state => {
+      state.languages.forEach(language => languages.add(language));
+    });
+    return ["All", ...Array.from(languages).sort((a, b) => a.localeCompare(b))];
+  }, [enhancedStates]);
+
+  const stateAnalytics = useMemo(() => {
+    const heritageTags = new Set<string>();
+    let monumentCount = 0;
+
+    enhancedStates.forEach(state => {
+      state.heritage.forEach(tag => heritageTags.add(tag));
+      monumentCount += state.monuments.length;
+    });
+
+    const statesCount = enhancedStates.filter(state => state.type === "State").length;
+    const utCount = enhancedStates.length - statesCount;
+
+    return {
+      statesCount,
+      utCount,
+      languagesCount: languageOptions.length - 1,
+      heritageTagCount: heritageTags.size,
+      monumentCount
+    };
+  }, [enhancedStates, languageOptions]);
+
+  const filteredStates = useMemo(() => {
+    const lowerSearch = searchTerm.toLowerCase().trim();
+
+    return enhancedStates.filter(state => {
+      const matchesSearch =
+        !lowerSearch ||
+        state.name.toLowerCase().includes(lowerSearch) ||
+        state.capital.toLowerCase().includes(lowerSearch) ||
+        state.description.toLowerCase().includes(lowerSearch);
+
+      const matchesZone = selectedZone === "All" || state.zone === selectedZone;
+      const matchesLanguage = selectedLanguage === "All" || state.languages.includes(selectedLanguage);
+      const matchesFavorites = !showFavoritesOnly || favorites.includes(state.name);
+
+      return matchesSearch && matchesZone && matchesLanguage && matchesFavorites;
+    });
+  }, [enhancedStates, searchTerm, selectedZone, selectedLanguage, showFavoritesOnly, favorites]);
+
+  const spotlightState = useMemo(() => {
+    if (filteredStates.length > 0) {
+      return [...filteredStates].sort((a, b) => b.monuments.length - a.monuments.length)[0];
+    }
+
+    return enhancedStates[0] ?? null;
+  }, [filteredStates, enhancedStates]);
+
+  const toggleFavorite = (stateName: string) => {
+    setFavorites(prev =>
+      prev.includes(stateName)
+        ? prev.filter(name => name !== stateName)
+        : [...prev, stateName]
+    );
+  };
+
+  const handleStateClick = (state: EnhancedStateInfo) => {
     setSelectedState(state);
     setIsDialogOpen(true);
   };
+
+  const totalVisibleStates = filteredStates.length;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
@@ -250,6 +402,246 @@ const States = () => {
             </div>
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-12">
+            <div className="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 shadow-lg flex items-start gap-4">
+              <div className="p-3 rounded-xl bg-primary/20 border border-primary/30">
+                <Users className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-wide text-slate-400">States Covered</p>
+                <p className="text-3xl font-bold text-white mt-1">{stateAnalytics.statesCount}</p>
+                <p className="text-xs text-slate-500 mt-2">From the Himalayas to the coasts</p>
+              </div>
+            </div>
+            <div className="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 shadow-lg flex items-start gap-4">
+              <div className="p-3 rounded-xl bg-secondary/20 border border-secondary/30">
+                <MapPin className="w-6 h-6 text-secondary" />
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-wide text-slate-400">Union Territories</p>
+                <p className="text-3xl font-bold text-white mt-1">{stateAnalytics.utCount}</p>
+                <p className="text-xs text-slate-500 mt-2">Distinct identities in a unified nation</p>
+              </div>
+            </div>
+            <div className="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 shadow-lg flex items-start gap-4">
+              <div className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/30">
+                <Globe className="w-6 h-6 text-emerald-300" />
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-wide text-slate-400">Living Languages</p>
+                <p className="text-3xl font-bold text-white mt-1">{stateAnalytics.languagesCount}</p>
+                <p className="text-xs text-slate-500 mt-2">Celebrating voices across the subcontinent</p>
+              </div>
+            </div>
+            <div className="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 shadow-lg flex items-start gap-4">
+              <div className="p-3 rounded-xl bg-accent/20 border border-accent/30">
+                <Landmark className="w-6 h-6 text-accent" />
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-wide text-slate-400">Monuments & Heritage</p>
+                <p className="text-3xl font-bold text-white mt-1">{stateAnalytics.monumentCount}</p>
+                <p className="text-xs text-slate-500 mt-2">Across {stateAnalytics.heritageTagCount}+ cultural themes</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-12 space-y-6">
+            <div className="flex flex-col lg:flex-row gap-4 items-center lg:items-end justify-between">
+              <div className="relative w-full lg:max-w-xl">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+                <Input
+                  placeholder="Search by state, capital, or story..."
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
+                  className="pl-10 bg-slate-800/70 border border-slate-700 text-white placeholder:text-slate-400"
+                />
+              </div>
+              <div className="flex flex-wrap gap-3 items-center justify-center lg:justify-end w-full">
+                <div className="flex items-center gap-2 text-slate-300 text-sm">
+                  <Filter className="w-4 h-4" />
+                  <span>Zone</span>
+                </div>
+                <select
+                  value={selectedZone}
+                  onChange={(event) => setSelectedZone(event.target.value as "All" | GeoZone)}
+                  className="bg-slate-800/70 border border-slate-700 text-white rounded-lg px-4 py-2"
+                >
+                  {ZONE_FILTERS.map(zone => (
+                    <option key={zone} value={zone} className="bg-slate-800">
+                      {zone}
+                    </option>
+                  ))}
+                </select>
+                <div className="flex items-center gap-2 text-slate-300 text-sm">
+                  <Globe className="w-4 h-4" />
+                  <span>Language</span>
+                </div>
+                <select
+                  value={selectedLanguage}
+                  onChange={(event) => setSelectedLanguage(event.target.value)}
+                  className="bg-slate-800/70 border border-slate-700 text-white rounded-lg px-4 py-2"
+                >
+                  {languageOptions.map(language => (
+                    <option key={language} value={language} className="bg-slate-800">
+                      {language}
+                    </option>
+                  ))}
+                </select>
+                <Button
+                  variant={showFavoritesOnly ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
+                  className={`${
+                    showFavoritesOnly
+                      ? "bg-gradient-to-r from-rose-600 to-pink-600 text-white"
+                      : "border-slate-600 text-slate-300 hover:bg-slate-700"
+                  }`}
+                >
+                  <BookmarkPlus className="w-4 h-4 mr-2" />
+                  Favorites ({favorites.length})
+                </Button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {ZONE_FILTERS.map(zone => (
+                <Button
+                  key={zone}
+                  variant={selectedZone === zone ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setSelectedZone(zone)}
+                  className={`${
+                    selectedZone === zone
+                      ? "bg-gradient-to-r from-primary to-accent text-white"
+                      : "border-slate-600 text-slate-300 hover:bg-slate-700"
+                  }`}
+                >
+                  {zone}
+                </Button>
+              ))}
+            </div>
+
+            <div className="text-center text-sm text-slate-400">
+              Showing {totalVisibleStates} of {enhancedStates.length} locations
+              {searchTerm && <span> matching “{searchTerm}”</span>}
+              {selectedZone !== "All" && <span> in {selectedZone}</span>}
+              {selectedLanguage !== "All" && <span> speaking {selectedLanguage}</span>}
+              {showFavoritesOnly && <span> from favorites</span>}
+            </div>
+          </div>
+
+          {spotlightState && (
+            <div className="mb-12 grid lg:grid-cols-[2fr_1fr] gap-6 items-stretch">
+              <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-slate-900/60 shadow-2xl backdrop-blur-sm">
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-accent/10" />
+                <div className="relative grid md:grid-cols-[1.4fr_1fr] gap-6 p-6">
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      <Badge className="bg-primary/20 text-primary border-primary/30">
+                        Spotlight State
+                      </Badge>
+                      <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
+                        {spotlightState.zone}
+                      </Badge>
+                    </div>
+                    <h2 className="text-3xl font-bold text-white">{spotlightState.name}</h2>
+                    <p className="text-slate-300 leading-relaxed">
+                      {spotlightState.description}
+                    </p>
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div className="rounded-xl border border-slate-700 bg-slate-900/60 p-3">
+                        <p className="text-xs uppercase tracking-wide text-slate-400">Capital</p>
+                        <p className="text-white font-semibold mt-1">{spotlightState.capital}</p>
+                      </div>
+                      <div className="rounded-xl border border-slate-700 bg-slate-900/60 p-3">
+                        <p className="text-xs uppercase tracking-wide text-slate-400">Known For</p>
+                        <p className="text-white font-semibold mt-1">
+                          {spotlightState.famousFor.slice(0, 2).join(", ")}
+                          {spotlightState.famousFor.length > 2 ? "…" : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {spotlightState.languages.map(language => (
+                        <Badge key={language} className="bg-slate-800/80 border-slate-600 text-slate-200">
+                          {language}
+                        </Badge>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Button
+                        className="bg-gradient-to-r from-primary to-accent text-white"
+                        onClick={() => handleStateClick(spotlightState)}
+                      >
+                        Explore Details
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className={`border-slate-600 text-slate-300 hover:bg-slate-700 ${
+                          favorites.includes(spotlightState.name)
+                            ? "bg-rose-500/20 text-rose-300 border-rose-500/30"
+                            : ""
+                        }`}
+                        onClick={() => toggleFavorite(spotlightState.name)}
+                      >
+                        <BookmarkPlus className="w-4 h-4 mr-2" />
+                        {favorites.includes(spotlightState.name) ? "In Favorites" : "Save"}
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-slate-700 bg-slate-900/80 p-5 space-y-4">
+                    <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                      <Sparkles className="w-5 h-5 text-accent" />
+                      Heritage Highlights
+                    </h3>
+                    <div className="space-y-3">
+                      {spotlightState.monuments.slice(0, 4).map((monument, index) => (
+                        <div key={index} className="flex items-start gap-3">
+                          <div className="mt-1 h-2 w-2 rounded-full bg-accent" />
+                          <p className="text-sm text-slate-200">{monument}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="rounded-xl border border-slate-700 bg-slate-900/60 p-3">
+                      <p className="text-xs uppercase tracking-wide text-slate-400">Population</p>
+                      <p className="text-white font-semibold mt-1">{spotlightState.population}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-slate-800/70 border border-slate-700 rounded-3xl p-6 shadow-2xl flex flex-col justify-between">
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <p className="text-xs uppercase tracking-wide text-slate-400">Your Explorer's Map</p>
+                    <p className="text-2xl font-bold text-white mt-1">{totalVisibleStates} destinations</p>
+                    <p className="text-sm text-slate-400 mt-1">Filtered just for you</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-primary/20 border border-primary/30">
+                    <Compass className="w-6 h-6 text-primary" />
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  {filteredStates.slice(0, 5).map(state => (
+                    <button
+                      key={state.name}
+                      onClick={() => handleStateClick(state)}
+                      className="w-full text-left rounded-xl border border-slate-700 bg-slate-900/60 px-4 py-3 hover:border-accent/50 hover:bg-accent/10 transition-all duration-300"
+                    >
+                      <div className="flex items-center justify-between text-white">
+                        <span className="font-medium">{state.name}</span>
+                        <span className="text-xs text-slate-400">{state.zone}</span>
+                      </div>
+                      <p className="text-xs text-slate-400 mt-1 line-clamp-1">{state.famousFor.slice(0, 2).join(", ")}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Enhanced States Grid Section */}
           <div className="mb-16">
             <div className="text-center mb-12">
@@ -261,31 +653,64 @@ const States = () => {
             
             <div className="bg-slate-800/80 backdrop-blur-sm rounded-3xl p-8 shadow-2xl border border-slate-700">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {stateUTInfo.map((item, index) => (
+                {filteredStates.map((item, index) => (
                   <div
                     key={item.name}
-                    className="group bg-slate-700/80 rounded-xl shadow-md hover:shadow-xl hover:shadow-accent/20 p-5 text-left hover:-translate-y-2 transition-all duration-300 cursor-pointer border border-slate-600 hover:border-accent/50 animate-fade-in"
+                    className="relative group bg-slate-700/80 rounded-xl shadow-md hover:shadow-xl hover:shadow-accent/20 p-5 text-left hover:-translate-y-2 transition-all duration-300 cursor-pointer border border-slate-600 hover:border-accent/50 animate-fade-in"
                     style={{ animationDelay: `${index * 50}ms` }}
                     onClick={() => handleStateClick(item)}
                   >
-                    <div className="flex items-center mb-3">
-                      <div className="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mr-3 group-hover:scale-110 transition-transform">
+                    <div className="absolute top-4 right-4">
+                      <button
+                        className={`rounded-full border p-2 transition-all duration-300 ${
+                          favorites.includes(item.name)
+                            ? "bg-rose-500/20 border-rose-500/40 text-rose-200"
+                            : "border-slate-600 text-slate-300 hover:bg-slate-600/60"
+                        }`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          toggleFavorite(item.name);
+                        }}
+                        aria-label={favorites.includes(item.name) ? "Remove from favorites" : "Add to favorites"}
+                      >
+                        <BookmarkPlus className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="flex items-center mb-3 gap-3">
+                      <div className="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
                         <MapPin className="text-white" size={18} />
                       </div>
                       <div>
                         <h2 className="text-lg font-bold text-white group-hover:text-accent transition-colors">
                           {item.name}
                         </h2>
-                        <div className="flex items-center text-slate-400 text-sm">
-                          <Building className="mr-1" size={12} />
-                          <span>{item.capital}</span>
+                        <div className="flex items-center gap-2 text-slate-400 text-sm">
+                          <span className="inline-flex items-center gap-1">
+                            <Building className="mr-1" size={12} />
+                            {item.capital}
+                          </span>
+                          <Badge variant="outline" className="text-[10px] uppercase tracking-wide bg-slate-800/80 border-slate-600 text-slate-300">
+                            {item.zone}
+                          </Badge>
                         </div>
                       </div>
                     </div>
-                    
-                    <div className="flex items-center justify-between mt-4">
-                      <Badge 
-                        variant="outline" 
+
+                    <p className="text-sm text-slate-300 line-clamp-3 leading-relaxed">
+                      {item.description}
+                    </p>
+
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {item.famousFor.slice(0, 2).map((tag, tagIndex) => (
+                        <Badge key={tagIndex} variant="outline" className="text-xs bg-slate-600/50 border-slate-500 text-slate-200">
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center justify-between mt-5">
+                      <Badge
+                        variant="outline"
                         className="text-xs bg-slate-600/50 border-slate-500 text-slate-300 group-hover:bg-accent/20 group-hover:border-accent group-hover:text-accent transition-colors"
                       >
                         Est. {item.established}
@@ -296,10 +721,39 @@ const States = () => {
                       </div>
                     </div>
 
-                    {/* Hover overlay */}
+                    {favorites.includes(item.name) && (
+                      <div className="absolute bottom-5 right-5">
+                        <Badge className="bg-rose-500/20 text-rose-200 border-rose-500/40 text-[10px]">
+                          Favorite
+                        </Badge>
+                      </div>
+                    )}
+
                     <div className="absolute inset-0 bg-gradient-to-r from-accent/10 to-primary/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
                   </div>
                 ))}
+                {filteredStates.length === 0 && (
+                  <div className="col-span-full text-center py-12 bg-slate-800/60 border border-slate-700 rounded-3xl">
+                    <h3 className="text-2xl font-semibold text-white mb-3">No regions match your filters</h3>
+                    <p className="text-slate-400 max-w-md mx-auto mb-6">
+                      Try broadening your search terms, resetting your zone or language filters, or turning off the favorites view.
+                    </p>
+                    <div className="flex flex-wrap gap-3 justify-center">
+                      <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-700" onClick={() => setSearchTerm("")}>
+                        Clear Search
+                      </Button>
+                      <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-700" onClick={() => setSelectedZone("All")}>
+                        All Zones
+                      </Button>
+                      <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-700" onClick={() => setSelectedLanguage("All")}>
+                        All Languages
+                      </Button>
+                      <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-700" onClick={() => setShowFavoritesOnly(false)}>
+                        Show All Regions
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -386,12 +840,12 @@ const States = () => {
                 <div className="text-sm text-slate-300">Heritage Sites</div>
               </div>
               <div className="bg-slate-700/70 backdrop-blur-sm rounded-xl p-4 text-center shadow-lg border border-slate-600">
-                <div className="text-2xl font-bold text-secondary mb-1">36</div>
-                <div className="text-sm text-slate-300">States & UTs</div>
+                <div className="text-2xl font-bold text-secondary mb-1">{stateAnalytics.statesCount}</div>
+                <div className="text-sm text-slate-300">States in focus</div>
               </div>
               <div className="bg-slate-700/70 backdrop-blur-sm rounded-xl p-4 text-center shadow-lg border border-slate-600">
-                <div className="text-2xl font-bold text-turquoise mb-1">1000+</div>
-                <div className="text-sm text-slate-300">Monuments</div>
+                <div className="text-2xl font-bold text-turquoise mb-1">{stateAnalytics.utCount}</div>
+                <div className="text-sm text-slate-300">Union Territories</div>
               </div>
             </div>
           </div>
@@ -402,9 +856,19 @@ const States = () => {
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden bg-slate-800 border-slate-700">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold text-white flex items-center">
-              <MapPin className="mr-2 text-accent" />
-              {selectedState?.name}
+            <DialogTitle className="text-2xl font-bold text-white flex flex-wrap items-center gap-3">
+              <MapPin className="text-accent" />
+              <span>{selectedState?.name}</span>
+              {selectedState && (
+                <div className="flex items-center gap-2">
+                  <Badge className="bg-primary/20 border-primary/40 text-primary text-xs uppercase tracking-wide">
+                    {selectedState.zone}
+                  </Badge>
+                  <Badge className="bg-slate-700/60 border-slate-500 text-slate-200 text-xs uppercase tracking-wide">
+                    {selectedState.type}
+                  </Badge>
+                </div>
+              )}
             </DialogTitle>
           </DialogHeader>
           

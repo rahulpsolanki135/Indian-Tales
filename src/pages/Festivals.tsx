@@ -5,7 +5,26 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Calendar, MapPin, Clock, Heart, Star, Info, Sparkles, Search, Filter, X, Share2, BookmarkPlus } from "lucide-react";
+import {
+  Calendar,
+  MapPin,
+  Clock,
+  Heart,
+  Star,
+  Info,
+  Sparkles,
+  Search,
+  Filter,
+  X,
+  Share2,
+  BookmarkPlus,
+  PartyPopper,
+  PieChart,
+  TrendingUp,
+  Sun,
+  Compass,
+  ArrowRight
+} from "lucide-react";
 import { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 
@@ -23,6 +42,46 @@ interface Festival {
   colors?: string[];
   category?: "Religious" | "Harvest" | "Regional" | "National" | "Cultural";
 }
+
+const MONTHS = [
+  "All",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December"
+];
+
+const FESTIVAL_CATEGORIES: Array<"All" | NonNullable<Festival["category"]>> = [
+  "All",
+  "Religious",
+  "Harvest",
+  "Regional",
+  "National",
+  "Cultural"
+];
+
+const CATEGORY_STYLE_MAP: Record<NonNullable<Festival["category"]>, string> = {
+  Religious: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
+  Harvest: "bg-green-500/20 text-green-300 border-green-500/30",
+  Regional: "bg-blue-500/20 text-blue-300 border-blue-500/30",
+  National: "bg-red-500/20 text-red-300 border-red-500/30",
+  Cultural: "bg-purple-500/20 text-purple-300 border-purple-500/30"
+};
+
+const getCategoryBadgeStyle = (category?: Festival["category"]) => {
+  if (!category) {
+    return "bg-purple-500/20 text-purple-300 border-purple-500/30";
+  }
+  return CATEGORY_STYLE_MAP[category] ?? "bg-purple-500/20 text-purple-300 border-purple-500/30";
+};
 
 const festivals: Festival[] = [
   // JANUARY FESTIVALS
@@ -720,13 +779,69 @@ const Festivals = () => {
     }
   };
   
-  const months = [
-    "All", "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-  ];
-
-  const categories = ["All", "Religious", "Harvest", "Regional", "National", "Cultural"];
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+
+  const currentMonthName = useMemo(
+    () => new Date().toLocaleString("en-US", { month: "long" }),
+    []
+  );
+
+  const festivalAnalytics = useMemo(() => {
+    const monthlyCounts = MONTHS.slice(1).map(month => ({
+      month,
+      count: festivals.filter(festival =>
+        festival.date.toLowerCase().includes(month.toLowerCase())
+      ).length
+    }));
+
+    const categoriesCount = festivals.reduce((acc, festival) => {
+      const resolvedCategory: NonNullable<Festival["category"]> = festival.category ?? "Cultural";
+      acc[resolvedCategory] = (acc[resolvedCategory] ?? 0) + 1;
+      return acc;
+    }, {} as Record<NonNullable<Festival["category"]>, number>);
+
+    const totalTraditions = festivals.reduce(
+      (acc, festival) => acc + (festival.traditions?.length ?? 0),
+      0
+    );
+
+    const topMonths = [...monthlyCounts]
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 4);
+
+    return {
+      monthlyCounts,
+      categoriesCount,
+      totalTraditions,
+      topMonths
+    };
+  }, []);
+
+  const maxMonthlyCount = useMemo(
+    () => festivalAnalytics.monthlyCounts.reduce((max, item) => Math.max(max, item.count), 1),
+    [festivalAnalytics]
+  );
+
+  const categoryBreakdown = useMemo(
+    () =>
+      Object.entries(festivalAnalytics.categoriesCount)
+        .map(([key, value]) => ({
+          category: key as NonNullable<Festival["category"]>,
+          count: value
+        }))
+        .sort((a, b) => b.count - a.count),
+    [festivalAnalytics]
+  );
+
+  const averageTraditions = useMemo(
+    () => Math.round(festivalAnalytics.totalTraditions / festivals.length) || 0,
+    [festivalAnalytics]
+  );
+
+  const uniqueCategoriesCount = useMemo(
+    () => Object.keys(festivalAnalytics.categoriesCount).length,
+    [festivalAnalytics]
+  );
 
   const filteredFestivals = useMemo(() => {
     return festivals.filter(festival => {
@@ -745,6 +860,22 @@ const Festivals = () => {
     });
   }, [searchTerm, selectedMonth, selectedCategory, showFavoritesOnly, favorites]);
 
+  const spotlightFestival = useMemo(() => {
+    if (filteredFestivals.length > 0) {
+      return [...filteredFestivals].sort(
+        (a, b) => (b.traditions?.length ?? 0) - (a.traditions?.length ?? 0)
+      )[0];
+    }
+
+    const currentMonthMatch = festivals.find(festival =>
+      festival.date.toLowerCase().includes(currentMonthName.toLowerCase())
+    );
+
+    return currentMonthMatch ?? festivals[0];
+  }, [filteredFestivals, currentMonthName]);
+
+  const busiestMonth = festivalAnalytics.topMonths[0];
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
       <Navigation />
@@ -762,6 +893,177 @@ const Festivals = () => {
               Experience the colors, traditions, and joy of India's diverse cultural celebrations throughout the year.
             </p>
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+            <div className="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 shadow-xl flex items-start gap-4">
+              <div className="p-3 rounded-xl bg-purple-500/20 border border-purple-500/30">
+                <PartyPopper className="w-6 h-6 text-purple-300" />
+              </div>
+              <div>
+                <p className="text-sm uppercase tracking-wide text-slate-400">Festivals Catalogued</p>
+                <p className="text-3xl font-bold text-white mt-1">{festivals.length}</p>
+                <p className="text-xs text-slate-500 mt-2">Spanning every season and region across India</p>
+              </div>
+            </div>
+            <div className="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 shadow-xl flex items-start gap-4">
+              <div className="p-3 rounded-xl bg-blue-500/20 border border-blue-500/30">
+                <PieChart className="w-6 h-6 text-blue-300" />
+              </div>
+              <div>
+                <p className="text-sm uppercase tracking-wide text-slate-400">Celebration Styles</p>
+                <p className="text-3xl font-bold text-white mt-1">{uniqueCategoriesCount}</p>
+                <p className="text-xs text-slate-500 mt-2">Religious, harvest, regional, national, and cultural highlights</p>
+              </div>
+            </div>
+            <div className="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 shadow-xl flex items-start gap-4">
+              <div className="p-3 rounded-xl bg-amber-500/20 border border-amber-500/30">
+                <Sparkles className="w-6 h-6 text-amber-300" />
+              </div>
+              <div>
+                <p className="text-sm uppercase tracking-wide text-slate-400">Traditions Documented</p>
+                <p className="text-3xl font-bold text-white mt-1">{festivalAnalytics.totalTraditions}</p>
+                <p className="text-xs text-slate-500 mt-2">An average of {averageTraditions}+ rituals per celebration</p>
+              </div>
+            </div>
+            <div className="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 shadow-xl flex items-start gap-4">
+              <div className="p-3 rounded-xl bg-rose-500/20 border border-rose-500/30">
+                <Heart className="w-6 h-6 text-rose-300" />
+              </div>
+              <div>
+                <p className="text-sm uppercase tracking-wide text-slate-400">Your Saved Favorites</p>
+                <p className="text-3xl font-bold text-white mt-1">{favorites.length}</p>
+                <p className="text-xs text-slate-500 mt-2">Keep track of the festivals that inspire you</p>
+              </div>
+            </div>
+          </div>
+
+          {spotlightFestival && (
+            <div className="mb-12 grid lg:grid-cols-[2fr_1fr] gap-6 items-stretch">
+              <div className="relative overflow-hidden rounded-3xl border border-purple-500/20 bg-slate-900/60 shadow-2xl backdrop-blur-sm">
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-600/20 via-transparent to-pink-500/10" />
+                <div className="relative grid md:grid-cols-[1.4fr_1fr] gap-6 p-6">
+                  <div className="relative overflow-hidden rounded-2xl min-h-[220px]">
+                    <img
+                      src={spotlightFestival.image}
+                      alt={spotlightFestival.name}
+                      className="h-full w-full object-cover rounded-2xl"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent rounded-2xl" />
+                    <div className="absolute top-4 left-4">
+                      <Badge className={`text-xs px-3 py-1 ${getCategoryBadgeStyle(spotlightFestival.category)}`}>
+                        Spotlight • {spotlightFestival.category ?? "Cultural"}
+                      </Badge>
+                    </div>
+                    <div className="absolute bottom-4 left-4">
+                      <div className="flex flex-wrap gap-2 text-xs text-white/90">
+                        <span className="inline-flex items-center gap-2 rounded-full bg-black/40 px-3 py-1 backdrop-blur-sm">
+                          <Calendar className="w-3.5 h-3.5" />
+                          {spotlightFestival.date}
+                        </span>
+                        {spotlightFestival.regions?.[0] && (
+                          <span className="inline-flex items-center gap-2 rounded-full bg-black/40 px-3 py-1 backdrop-blur-sm">
+                            <Compass className="w-3.5 h-3.5" />
+                            {spotlightFestival.regions[0]}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-col justify-between">
+                    <div>
+                      <h3 className="text-2xl font-semibold text-white mb-2">
+                        Festival Spotlight: {spotlightFestival.name}
+                      </h3>
+                      <p className="text-sm text-slate-300 leading-relaxed mb-4 line-clamp-4">
+                        {spotlightFestival.description}
+                      </p>
+                      {spotlightFestival.traditions && spotlightFestival.traditions.length > 0 && (
+                        <div className="space-y-2">
+                          <p className="text-xs uppercase tracking-wide text-slate-400">Signature Traditions</p>
+                          <div className="flex flex-wrap gap-2">
+                            {spotlightFestival.traditions.slice(0, 3).map((tradition, index) => (
+                              <Badge
+                                key={index}
+                                className="bg-purple-500/15 text-purple-200 border-purple-500/20"
+                              >
+                                {tradition}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3 mt-6">
+                      <Button
+                        className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
+                        onClick={() => setSelectedFestival(spotlightFestival)}
+                      >
+                        Dive into the Story
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className={`border-slate-600 text-slate-300 hover:bg-slate-700 ${
+                          favorites.includes(spotlightFestival.name)
+                            ? "bg-rose-500/20 text-rose-300 border-rose-500/30"
+                            : ""
+                        }`}
+                        onClick={() => toggleFavorite(spotlightFestival.name)}
+                      >
+                        <BookmarkPlus className="w-4 h-4 mr-2" />
+                        {favorites.includes(spotlightFestival.name) ? "In Favorites" : "Save"}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-slate-800/70 border border-slate-700 rounded-3xl p-6 shadow-2xl flex flex-col justify-between">
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <p className="text-xs uppercase tracking-wide text-slate-400">Busiest Celebration Window</p>
+                    <p className="text-2xl font-bold text-white mt-1">
+                      {busiestMonth ? `${busiestMonth.month}` : "Seasonal insights"}
+                    </p>
+                    {busiestMonth && (
+                      <p className="text-sm text-slate-400 mt-1">{busiestMonth.count} major festivals this month</p>
+                    )}
+                  </div>
+                  <div className="p-3 rounded-xl bg-amber-500/20 border border-amber-500/30">
+                    <Sun className="w-6 h-6 text-amber-300" />
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  <p className="text-sm text-slate-300 leading-relaxed">
+                    Use the quick analytics to jump into peak celebration months. Tap a month to focus your calendar filters instantly.
+                  </p>
+                  <div className="space-y-3">
+                    {festivalAnalytics.topMonths.map(({ month, count }) => (
+                      <button
+                        key={month}
+                        onClick={() => setSelectedMonth(month)}
+                        className={`w-full text-left rounded-xl border border-slate-700 bg-slate-900/60 px-4 py-3 transition-all duration-300 hover:border-purple-500/40 hover:bg-purple-500/10 ${
+                          selectedMonth === month ? "border-purple-500/50 bg-purple-500/10" : ""
+                        }`}
+                      >
+                        <div className="flex items-center justify-between text-white">
+                          <span className="font-medium">{month}</span>
+                          <span className="text-sm text-slate-300">{count} festivals</span>
+                        </div>
+                        <div className="mt-2 h-2 bg-slate-700/70 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-purple-500 to-pink-500"
+                            style={{ width: `${Math.max(12, (count / maxMonthlyCount) * 100)}%` }}
+                          />
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Search and Filter Section */}
           <div className="mb-8 space-y-4">
@@ -793,7 +1095,7 @@ const Festivals = () => {
                   onChange={(e) => setSelectedMonth(e.target.value)}
                   className="bg-slate-800/50 border border-slate-600/50 text-white rounded-lg px-4 py-2 focus:border-purple-500/50 focus:ring-purple-500/20 focus:outline-none"
                 >
-                  {months.map(month => (
+                  {MONTHS.map(month => (
                     <option key={month} value={month} className="bg-slate-800">
                       {month}
                     </option>
@@ -809,7 +1111,7 @@ const Festivals = () => {
                   onChange={(e) => setSelectedCategory(e.target.value)}
                   className="bg-slate-800/50 border border-slate-600/50 text-white rounded-lg px-4 py-2 focus:border-purple-500/50 focus:ring-purple-500/20 focus:outline-none"
                 >
-                  {categories.map(category => (
+                  {FESTIVAL_CATEGORIES.map(category => (
                     <option key={category} value={category} className="bg-slate-800">
                       {category}
                     </option>
@@ -849,7 +1151,7 @@ const Festivals = () => {
           <div className="mb-8">
             <h3 className="text-lg font-semibold text-white mb-4 text-center">Quick Month Navigation</h3>
             <div className="flex flex-wrap justify-center gap-2">
-              {months.slice(1).map(month => {
+              {MONTHS.slice(1).map(month => {
                 const festivalCount = festivals.filter(f => 
                   f.date.toLowerCase().includes(month.toLowerCase())
                 ).length;
@@ -881,6 +1183,88 @@ const Festivals = () => {
               >
                 All ({festivals.length})
               </Button>
+            </div>
+          </div>
+
+          <div className="mb-12 grid lg:grid-cols-[2fr_1fr] gap-6">
+            <div className="bg-slate-800/70 border border-slate-700 rounded-3xl p-6 shadow-xl">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-2xl font-semibold text-white">Festival Journey</h3>
+                  <p className="text-sm text-slate-400 mt-1">
+                    Follow the cultural rhythm month-by-month and jump straight to the celebrations calling you next.
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-purple-500/20 border border-purple-500/30">
+                  <TrendingUp className="w-6 h-6 text-purple-200" />
+                </div>
+              </div>
+              <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-6">
+                {festivalAnalytics.monthlyCounts.map(({ month, count }) => (
+                  <div
+                    key={month}
+                    className={`rounded-2xl border px-4 py-4 bg-slate-900/60 transition-all duration-300 ${
+                      selectedMonth === month ? "border-purple-500/50 shadow-purple-500/20 shadow-lg" : "border-slate-700"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-white">
+                      <span className="font-semibold">{month.slice(0, 3)}</span>
+                      <span className="text-sm text-slate-400">{count}</span>
+                    </div>
+                    <div className="h-2 mt-3 bg-slate-800 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-purple-500 to-pink-500"
+                        style={{ width: `${Math.max(8, (count / maxMonthlyCount) * 100)}%` }}
+                      />
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="mt-3 w-full text-purple-200 hover:text-white hover:bg-purple-500/10"
+                      onClick={() => setSelectedMonth(month)}
+                    >
+                      Explore {month}
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-slate-800/70 border border-slate-700 rounded-3xl p-6 shadow-xl">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-2xl font-semibold text-white">Celebration Themes</h3>
+                  <p className="text-sm text-slate-400 mt-1">Discover the mix of festival genres represented this year.</p>
+                </div>
+                <div className="p-3 rounded-xl bg-blue-500/20 border border-blue-500/30">
+                  <PieChart className="w-6 h-6 text-blue-200" />
+                </div>
+              </div>
+              <div className="mt-6 space-y-3">
+                {categoryBreakdown.map(({ category, count }) => (
+                  <div key={category} className="rounded-2xl border border-slate-700 bg-slate-900/60 px-4 py-3">
+                    <div className="flex items-center justify-between text-white">
+                      <div className="flex items-center gap-2">
+                        <div className={`h-2 w-2 rounded-full ${
+                          category === "Religious" ? "bg-yellow-400" :
+                          category === "Harvest" ? "bg-green-400" :
+                          category === "Regional" ? "bg-blue-400" :
+                          category === "National" ? "bg-red-400" :
+                          "bg-purple-400"
+                        }`} />
+                        <span className="font-medium">{category}</span>
+                      </div>
+                      <span className="text-sm text-slate-400">{count} festivals</span>
+                    </div>
+                    <div className="h-2 mt-2 bg-slate-800 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-purple-500 to-pink-500"
+                        style={{ width: `${((count ?? 0) / festivals.length) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -957,13 +1341,7 @@ const Festivals = () => {
                   </div>
                   {festival.category && (
                     <div className="absolute top-4 left-4">
-                      <Badge className={`text-xs px-2 py-1 ${
-                        festival.category === 'Religious' ? 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30' :
-                        festival.category === 'Harvest' ? 'bg-green-500/20 text-green-300 border-green-500/30' :
-                        festival.category === 'Regional' ? 'bg-blue-500/20 text-blue-300 border-blue-500/30' :
-                        festival.category === 'National' ? 'bg-red-500/20 text-red-300 border-red-500/30' :
-                        'bg-purple-500/20 text-purple-300 border-purple-500/30'
-                      }`}>
+                      <Badge className={`text-xs px-2 py-1 ${getCategoryBadgeStyle(festival.category)}`}>
                         {festival.category}
                       </Badge>
                     </div>
