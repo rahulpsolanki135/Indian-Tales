@@ -5,8 +5,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Calendar, MapPin, Clock, Heart, Star, Info, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { Calendar, MapPin, Clock, Heart, Star, Info, Sparkles, Search, Filter, X, Share2, BookmarkPlus } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Input } from "@/components/ui/input";
 
 interface Festival {
   name: string;
@@ -20,6 +21,7 @@ interface Festival {
   duration?: string;
   popularFoods?: string[];
   colors?: string[];
+  category?: "Religious" | "Harvest" | "Regional" | "National" | "Cultural";
 }
 
 const festivals: Festival[] = [
@@ -29,6 +31,7 @@ const festivals: Festival[] = [
     date: "January 14",
     image: "https://imgeng.jagran.com/images/2023/jan/makarsankrantikites1673591360257.jpg",
     description: "Harvest festival marking the transition of the sun into Capricorn.",
+    category: "Harvest",
     whyCelebrated: "Makar Sankranti marks the end of winter solstice and the beginning of longer days. It celebrates the harvest season and honors the Sun God (Surya). The festival signifies the movement of the sun into the northern hemisphere, bringing warmth and prosperity.",
     traditions: [
       "Flying colorful kites in the sky",
@@ -48,6 +51,7 @@ const festivals: Festival[] = [
     date: "January 14-17",
     image: "https://auxiliumcollege.ac.in/uploads/gallery/pongal-celebration-2023/4.jpg",
     description: "Four-day Tamil harvest festival with traditional food and celebrations.",
+    category: "Regional",
     whyCelebrated: "Pongal celebrates the harvest season and honors the Sun God, cattle, and nature's abundance. It marks the end of winter solstice and the beginning of the sun's journey northward. The festival expresses gratitude to nature, the sun, and farm animals for a bountiful harvest.",
     traditions: [
       "Cooking Pongal (sweet rice dish) in clay pots",
@@ -126,6 +130,7 @@ const festivals: Festival[] = [
     date: "March",
     image: "https://cdn.pixabay.com/photo/2024/03/16/08/06/happy-holi-hai-8636532_1280.jpg",
     description: "Festival of colors celebrating spring, love, and the victory of good over evil.",
+    category: "Religious",
     whyCelebrated: "Holi celebrates the victory of good over evil, commemorating the triumph of devotee Prahlad over the demoness Holika. It also celebrates the divine love between Radha and Krishna and marks the arrival of spring.",
     traditions: [
       "Playing with colored powders and water",
@@ -570,6 +575,7 @@ const festivals: Festival[] = [
     date: "October/November",
     image: "https://static.tnn.in/photo/msid-94777187,updatedat-1665465849976,width-1280,height-720,resizemode-75/94777187.jpg",
     description: "Festival of lights, symbolizing victory of light over darkness.",
+    category: "Religious",
     whyCelebrated: "Diwali commemorates Lord Rama's return to Ayodhya after 14 years of exile and his victory over the demon king Ravana. It celebrates the victory of light over darkness, good over evil, and knowledge over ignorance. People welcome Goddess Lakshmi for prosperity.",
     traditions: [
       "Lighting diyas (oil lamps) and candles",
@@ -685,117 +691,373 @@ const festivals: Festival[] = [
 
 const Festivals = () => {
   const [selectedFestival, setSelectedFestival] = useState<Festival | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedMonth, setSelectedMonth] = useState("All");
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [favorites, setFavorites] = useState<string[]>([]);
+
+  const toggleFavorite = (festivalName: string) => {
+    setFavorites(prev => 
+      prev.includes(festivalName) 
+        ? prev.filter(name => name !== festivalName)
+        : [...prev, festivalName]
+    );
+  };
+
+  const shareFestival = (festival: Festival) => {
+    if (navigator.share) {
+      navigator.share({
+        title: `${festival.name} Festival`,
+        text: festival.description,
+        url: window.location.href
+      });
+    } else {
+      // Fallback for browsers that don't support Web Share API
+      navigator.clipboard.writeText(
+        `Check out ${festival.name} festival! ${festival.description} - ${window.location.href}`
+      );
+      // You could add a toast notification here
+    }
+  };
+  
+  const months = [
+    "All", "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+
+  const categories = ["All", "Religious", "Harvest", "Regional", "National", "Cultural"];
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+
+  const filteredFestivals = useMemo(() => {
+    return festivals.filter(festival => {
+      const matchesSearch = festival.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           festival.description.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      const matchesMonth = selectedMonth === "All" || 
+                          festival.date.toLowerCase().includes(selectedMonth.toLowerCase());
+      
+      const matchesCategory = selectedCategory === "All" || 
+                             festival.category === selectedCategory;
+
+      const matchesFavorites = !showFavoritesOnly || favorites.includes(festival.name);
+      
+      return matchesSearch && matchesMonth && matchesCategory && matchesFavorites;
+    });
+  }, [searchTerm, selectedMonth, selectedCategory, showFavoritesOnly, favorites]);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
       <Navigation />
       <div className="pt-24 section-padding">
         <div className="container mx-auto">
           <div className="text-center mb-12 animate-fade-in">
-            <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full mb-4">
-              <Calendar className="w-5 h-5" />
+            <div className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-500/20 to-pink-500/20 backdrop-blur-sm text-white border border-purple-500/30 px-6 py-3 rounded-full mb-6 shadow-lg">
+              <Calendar className="w-5 h-5 text-purple-400" />
               <span className="font-semibold">Festival Calendar</span>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">
+            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent">
               Celebrate India's Vibrant Festivals
             </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+            <p className="text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed">
               Experience the colors, traditions, and joy of India's diverse cultural celebrations throughout the year.
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {festivals.map((festival, index) => (
+          {/* Search and Filter Section */}
+          <div className="mb-8 space-y-4">
+            <div className="flex flex-col md:flex-row gap-4 items-center justify-center">
+              {/* Search Bar */}
+              <div className="relative max-w-md w-full">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+                <Input
+                  placeholder="Search festivals..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 bg-slate-800/50 border-slate-600/50 text-white placeholder:text-slate-400 focus:border-purple-500/50 focus:ring-purple-500/20"
+                />
+                {searchTerm && (
+                  <button
+                    onClick={() => setSearchTerm("")}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-white"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+
+              {/* Month Filter */}
+              <div className="flex items-center gap-2">
+                <Filter className="w-5 h-5 text-slate-400" />
+                <select
+                  value={selectedMonth}
+                  onChange={(e) => setSelectedMonth(e.target.value)}
+                  className="bg-slate-800/50 border border-slate-600/50 text-white rounded-lg px-4 py-2 focus:border-purple-500/50 focus:ring-purple-500/20 focus:outline-none"
+                >
+                  {months.map(month => (
+                    <option key={month} value={month} className="bg-slate-800">
+                      {month}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Category Filter */}
+              <div className="flex items-center gap-2">
+                <span className="text-slate-400 text-sm">Category:</span>
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="bg-slate-800/50 border border-slate-600/50 text-white rounded-lg px-4 py-2 focus:border-purple-500/50 focus:ring-purple-500/20 focus:outline-none"
+                >
+                  {categories.map(category => (
+                    <option key={category} value={category} className="bg-slate-800">
+                      {category}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Favorites Toggle */}
+              <Button
+                variant={showFavoritesOnly ? "default" : "outline"}
+                size="sm"
+                onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
+                className={`${
+                  showFavoritesOnly 
+                    ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white' 
+                    : 'border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white'
+                } transition-all duration-300`}
+              >
+                <BookmarkPlus className="w-4 h-4 mr-2" />
+                Favorites ({favorites.length})
+              </Button>
+            </div>
+
+            {/* Results Counter */}
+            <div className="text-center">
+              <p className="text-slate-400 text-sm">
+                Showing {filteredFestivals.length} of {festivals.length} festivals
+                {searchTerm && <span> for "{searchTerm}"</span>}
+                {selectedMonth !== "All" && <span> in {selectedMonth}</span>}
+                {selectedCategory !== "All" && <span> in {selectedCategory} category</span>}
+                {showFavoritesOnly && <span> from favorites</span>}
+              </p>
+            </div>
+          </div>
+
+          {/* Quick Month Navigation */}
+          <div className="mb-8">
+            <h3 className="text-lg font-semibold text-white mb-4 text-center">Quick Month Navigation</h3>
+            <div className="flex flex-wrap justify-center gap-2">
+              {months.slice(1).map(month => {
+                const festivalCount = festivals.filter(f => 
+                  f.date.toLowerCase().includes(month.toLowerCase())
+                ).length;
+                return (
+                  <Button
+                    key={month}
+                    variant={selectedMonth === month ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setSelectedMonth(month)}
+                    className={`${
+                      selectedMonth === month 
+                        ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white' 
+                        : 'border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white'
+                    } transition-all duration-300`}
+                  >
+                    {month.slice(0, 3)} ({festivalCount})
+                  </Button>
+                );
+              })}
+              <Button
+                variant={selectedMonth === "All" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedMonth("All")}
+                className={`${
+                  selectedMonth === "All" 
+                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white' 
+                    : 'border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white'
+                } transition-all duration-300`}
+              >
+                All ({festivals.length})
+              </Button>
+            </div>
+          </div>
+
+          {filteredFestivals.length === 0 ? (
+            <div className="col-span-full text-center py-16">
+              <div className="max-w-md mx-auto">
+                <div className="mb-6">
+                  <Calendar className="w-16 h-16 text-slate-400 mx-auto mb-4" />
+                  <h3 className="text-2xl font-semibold text-white mb-2">No Festivals Found</h3>
+                  <p className="text-slate-400">
+                    Try adjusting your search terms or filters to find the festivals you're looking for.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2 justify-center">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setSearchTerm("")}
+                    className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                  >
+                    Clear Search
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setSelectedMonth("All")}
+                    className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                  >
+                    All Months
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setSelectedCategory("All")}
+                    className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                  >
+                    All Categories
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setShowFavoritesOnly(false)}
+                    className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                  >
+                    Show All Festivals
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+              {filteredFestivals.map((festival, index) => (
               <Card
                 key={index}
-                className="group overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2 cursor-pointer"
+                className="group overflow-hidden bg-gradient-to-br from-slate-800/50 to-slate-700/30 backdrop-blur-sm border border-slate-600/50 shadow-2xl hover:shadow-purple-500/20 transition-all duration-500 hover:-translate-y-3 hover:scale-105 cursor-pointer"
                 onClick={() => setSelectedFestival(festival)}
               >
-                <div className="relative h-48 overflow-hidden">
+                <div className="relative h-52 overflow-hidden">
                   <img
                     src={festival.image}
                     alt={festival.name}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-purple-900/20" />
                   <div className="absolute bottom-4 left-4 right-4 text-white">
-                    <p className="text-sm font-medium">{festival.date}</p>
+                    <p className="text-sm font-medium bg-black/30 backdrop-blur-sm px-3 py-1 rounded-full inline-block">
+                      {festival.date}
+                    </p>
                   </div>
                   <div className="absolute top-4 right-4">
-                    <div className="bg-white/20 backdrop-blur-sm rounded-full p-2">
+                    <div className="bg-gradient-to-r from-purple-500/30 to-pink-500/30 backdrop-blur-sm rounded-full p-2 border border-white/20">
                       <Info className="w-4 h-4 text-white" />
                     </div>
                   </div>
+                  {festival.category && (
+                    <div className="absolute top-4 left-4">
+                      <Badge className={`text-xs px-2 py-1 ${
+                        festival.category === 'Religious' ? 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30' :
+                        festival.category === 'Harvest' ? 'bg-green-500/20 text-green-300 border-green-500/30' :
+                        festival.category === 'Regional' ? 'bg-blue-500/20 text-blue-300 border-blue-500/30' :
+                        festival.category === 'National' ? 'bg-red-500/20 text-red-300 border-red-500/30' :
+                        'bg-purple-500/20 text-purple-300 border-purple-500/30'
+                      }`}>
+                        {festival.category}
+                      </Badge>
+                    </div>
+                  )}
+                  {favorites.includes(festival.name) && (
+                    <div className="absolute top-16 left-4">
+                      <div className="bg-red-500/20 backdrop-blur-sm rounded-full p-1.5 border border-red-500/30">
+                        <BookmarkPlus className="w-3 h-3 text-red-400" />
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-semibold mb-2">{festival.name}</h3>
-                  <p className="text-muted-foreground text-sm">
+                <CardContent className="p-6 bg-gradient-to-br from-slate-800/70 to-slate-700/50">
+                  <h3 className="text-xl font-semibold mb-3 text-white group-hover:text-purple-300 transition-colors">
+                    {festival.name}
+                  </h3>
+                  <p className="text-slate-300 text-sm leading-relaxed line-clamp-3">
                     {festival.description}
                   </p>
-                  <div className="mt-4 flex items-center text-primary text-sm font-medium">
-                    <Sparkles className="w-4 h-4 mr-1" />
-                    Click to explore
+                  <div className="mt-4 flex items-center text-purple-400 text-sm font-medium group-hover:text-pink-400 transition-colors">
+                    <Sparkles className="w-4 h-4 mr-2" />
+                    Click to explore traditions
                   </div>
                 </CardContent>
               </Card>
             ))}
-          </div>
+            </div>
+          )}
         </div>
       </div>
 
       {selectedFestival && (
         <Dialog open={!!selectedFestival} onOpenChange={() => setSelectedFestival(null)}>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden">
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-600/50 text-white">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-bold flex items-center gap-2">
-                <Calendar className="w-6 h-6 text-primary" />
-                {selectedFestival.name}
+              <DialogTitle className="text-2xl font-bold flex items-center gap-3 text-white">
+                <div className="p-2 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full border border-purple-500/30">
+                  <Calendar className="w-6 h-6 text-purple-400" />
+                </div>
+                <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                  {selectedFestival.name}
+                </span>
               </DialogTitle>
             </DialogHeader>
             
             <ScrollArea className="max-h-[70vh] pr-4">
               <div className="space-y-6">
-                <div className="relative h-64 rounded-lg overflow-hidden">
+                <div className="relative h-72 rounded-xl overflow-hidden shadow-2xl">
                   <img
                     src={selectedFestival.image}
                     alt={selectedFestival.name}
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-purple-900/30" />
                   <div className="absolute bottom-4 left-4 text-white">
-                    <p className="text-lg font-semibold">{selectedFestival.date}</p>
+                    <p className="text-lg font-semibold bg-black/40 backdrop-blur-sm px-4 py-2 rounded-full">
+                      {selectedFestival.date}
+                    </p>
                   </div>
                 </div>
 
                 <div className="space-y-3">
-                  <p className="text-gray-700 leading-relaxed text-lg">
+                  <p className="text-slate-300 leading-relaxed text-lg">
                     {selectedFestival.description}
                   </p>
                 </div>
 
                 {selectedFestival.whyCelebrated && (
-                  <div className="space-y-3">
-                    <h3 className="text-xl font-semibold flex items-center gap-2">
-                      <Heart className="w-5 h-5 text-red-500" />
+                  <div className="space-y-4 p-6 bg-gradient-to-r from-red-500/10 to-pink-500/10 rounded-xl border border-red-500/20">
+                    <h3 className="text-xl font-semibold flex items-center gap-3 text-white">
+                      <div className="p-2 bg-red-500/20 rounded-full">
+                        <Heart className="w-5 h-5 text-red-400" />
+                      </div>
                       Why is it Celebrated?
                     </h3>
-                    <p className="text-gray-700 leading-relaxed">
+                    <p className="text-slate-300 leading-relaxed pl-11">
                       {selectedFestival.whyCelebrated}
                     </p>
                   </div>
                 )}
 
                 {selectedFestival.traditions && selectedFestival.traditions.length > 0 && (
-                  <div className="space-y-3">
-                    <h3 className="text-xl font-semibold flex items-center gap-2">
-                      <Sparkles className="w-5 h-5 text-purple-500" />
+                  <div className="space-y-4 p-6 bg-gradient-to-r from-purple-500/10 to-indigo-500/10 rounded-xl border border-purple-500/20">
+                    <h3 className="text-xl font-semibold flex items-center gap-3 text-white">
+                      <div className="p-2 bg-purple-500/20 rounded-full">
+                        <Sparkles className="w-5 h-5 text-purple-400" />
+                      </div>
                       Traditions & Customs
                     </h3>
-                    <div className="grid gap-2">
+                    <div className="grid gap-3 pl-11">
                       {selectedFestival.traditions.map((tradition, index) => (
-                        <div key={index} className="flex items-start gap-2">
-                          <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0" />
-                          <p className="text-gray-700">{tradition}</p>
+                        <div key={index} className="flex items-start gap-3">
+                          <div className="w-2 h-2 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full mt-2 flex-shrink-0" />
+                          <p className="text-slate-300 leading-relaxed">{tradition}</p>
                         </div>
                       ))}
                     </div>
@@ -804,26 +1066,26 @@ const Festivals = () => {
 
                 <div className="grid md:grid-cols-2 gap-6">
                   {selectedFestival.duration && (
-                    <div className="space-y-3">
-                      <h3 className="text-lg font-semibold flex items-center gap-2">
-                        <Clock className="w-5 h-5 text-blue-500" />
+                    <div className="space-y-3 p-4 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 rounded-lg border border-blue-500/20">
+                      <h3 className="text-lg font-semibold flex items-center gap-2 text-white">
+                        <Clock className="w-5 h-5 text-blue-400" />
                         Duration
                       </h3>
-                      <Badge variant="secondary" className="text-sm">
+                      <Badge className="bg-gradient-to-r from-blue-500/20 to-cyan-500/20 text-blue-300 border-blue-500/30 text-sm">
                         {selectedFestival.duration}
                       </Badge>
                     </div>
                   )}
 
                   {selectedFestival.regions && selectedFestival.regions.length > 0 && (
-                    <div className="space-y-3">
-                      <h3 className="text-lg font-semibold flex items-center gap-2">
-                        <MapPin className="w-5 h-5 text-green-500" />
+                    <div className="space-y-3 p-4 bg-gradient-to-r from-green-500/10 to-emerald-500/10 rounded-lg border border-green-500/20">
+                      <h3 className="text-lg font-semibold flex items-center gap-2 text-white">
+                        <MapPin className="w-5 h-5 text-green-400" />
                         Celebrated In
                       </h3>
                       <div className="flex flex-wrap gap-2">
                         {selectedFestival.regions.map((region, index) => (
-                          <Badge key={index} variant="outline" className="text-xs">
+                          <Badge key={index} className="bg-gradient-to-r from-green-500/20 to-emerald-500/20 text-green-300 border-green-500/30 text-xs">
                             {region}
                           </Badge>
                         ))}
@@ -833,11 +1095,14 @@ const Festivals = () => {
                 </div>
 
                 {selectedFestival.popularFoods && selectedFestival.popularFoods.length > 0 && (
-                  <div className="space-y-3">
-                    <h3 className="text-lg font-semibold">Traditional Foods</h3>
+                  <div className="space-y-4 p-6 bg-gradient-to-r from-orange-500/10 to-red-500/10 rounded-xl border border-orange-500/20">
+                    <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                      <div className="w-5 h-5 text-orange-400">🍽️</div>
+                      Traditional Foods
+                    </h3>
                     <div className="flex flex-wrap gap-2">
                       {selectedFestival.popularFoods.map((food, index) => (
-                        <Badge key={index} className="bg-orange-100 text-orange-800">
+                        <Badge key={index} className="bg-gradient-to-r from-orange-500/20 to-red-500/20 text-orange-300 border-orange-500/30">
                           {food}
                         </Badge>
                       ))}
@@ -846,11 +1111,14 @@ const Festivals = () => {
                 )}
 
                 {selectedFestival.colors && selectedFestival.colors.length > 0 && (
-                  <div className="space-y-3">
-                    <h3 className="text-lg font-semibold">Festival Colors</h3>
+                  <div className="space-y-4 p-6 bg-gradient-to-r from-pink-500/10 to-purple-500/10 rounded-xl border border-pink-500/20">
+                    <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                      <div className="w-5 h-5 text-pink-400">🎨</div>
+                      Festival Colors
+                    </h3>
                     <div className="flex flex-wrap gap-2">
                       {selectedFestival.colors.map((color, index) => (
-                        <Badge key={index} className="bg-gradient-to-r from-pink-100 to-purple-100 text-purple-800">
+                        <Badge key={index} className="bg-gradient-to-r from-pink-500/20 to-purple-500/20 text-pink-300 border-pink-500/30">
                           {color}
                         </Badge>
                       ))}
@@ -859,19 +1127,48 @@ const Festivals = () => {
                 )}
 
                 {selectedFestival.significance && (
-                  <div className="space-y-3">
-                    <h3 className="text-lg font-semibold flex items-center gap-2">
-                      <Star className="w-5 h-5 text-yellow-500" />
+                  <div className="space-y-4 p-6 bg-gradient-to-r from-yellow-500/10 to-orange-500/10 rounded-xl border border-yellow-500/20">
+                    <h3 className="text-lg font-semibold flex items-center gap-3 text-white">
+                      <div className="p-2 bg-yellow-500/20 rounded-full">
+                        <Star className="w-5 h-5 text-yellow-400" />
+                      </div>
                       Cultural Significance
                     </h3>
-                    <p className="text-gray-700 leading-relaxed">
+                    <p className="text-slate-300 leading-relaxed pl-11">
                       {selectedFestival.significance}
                     </p>
                   </div>
                 )}
 
-                <div className="flex justify-end pt-4">
-                  <Button onClick={() => setSelectedFestival(null)}>
+                <div className="flex justify-between items-center pt-6">
+                  <div className="flex gap-3">
+                    <Button 
+                      variant="outline"
+                      size="sm"
+                      onClick={() => toggleFavorite(selectedFestival.name)}
+                      className={`border-slate-600 hover:bg-slate-700 transition-all duration-300 ${
+                        favorites.includes(selectedFestival.name) 
+                          ? 'bg-red-500/20 text-red-400 border-red-500/30' 
+                          : 'text-slate-300'
+                      }`}
+                    >
+                      <BookmarkPlus className="w-4 h-4 mr-2" />
+                      {favorites.includes(selectedFestival.name) ? 'Favorited' : 'Add to Favorites'}
+                    </Button>
+                    <Button 
+                      variant="outline"
+                      size="sm"
+                      onClick={() => shareFestival(selectedFestival)}
+                      className="border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white transition-all duration-300"
+                    >
+                      <Share2 className="w-4 h-4 mr-2" />
+                      Share Festival
+                    </Button>
+                  </div>
+                  <Button 
+                    onClick={() => setSelectedFestival(null)}
+                    className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-8 py-2 rounded-full transition-all duration-300 shadow-lg hover:shadow-purple-500/25"
+                  >
                     Close
                   </Button>
                 </div>

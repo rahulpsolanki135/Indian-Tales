@@ -217,34 +217,34 @@ const States = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
       <Navigation />
       <div className="pt-24 pb-16 px-4">
         <div className="container mx-auto">
           {/* Enhanced Header Section */}
           <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 bg-orange-100 text-orange-800 px-4 py-2 rounded-full mb-6">
+            <div className="inline-flex items-center gap-2 bg-accent/20 text-accent border border-accent/30 px-4 py-2 rounded-full mb-6">
               <Star className="w-5 h-5" />
               <span className="font-semibold">India's Heritage Map</span>
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent">
               Explore India's Living Heritage
             </h1>
-            <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
+            <p className="text-xl text-slate-300 mb-8 max-w-3xl mx-auto leading-relaxed">
               Journey through 28 states and 8 union territories, each with unique cultures, monuments, and traditions 
               that have flourished for millennia.
             </p>
-            <div className="flex items-center justify-center gap-8 text-sm text-gray-500 mb-8">
+            <div className="flex items-center justify-center gap-8 text-sm text-slate-400 mb-8">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
+                <div className="w-3 h-3 bg-primary rounded-full"></div>
                 <span>28 States</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                <div className="w-3 h-3 bg-secondary rounded-full"></div>
                 <span>8 Union Territories</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                <div className="w-3 h-3 bg-accent rounded-full"></div>
                 <span>5000+ Years of Heritage</span>
               </div>
             </div>
@@ -253,30 +253,30 @@ const States = () => {
           {/* Enhanced States Grid Section */}
           <div className="mb-16">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-gray-800 mb-4">Interactive Heritage Explorer</h2>
-              <p className="text-gray-600 max-w-2xl mx-auto">
+              <h2 className="text-3xl font-bold text-white mb-4">Interactive Heritage Explorer</h2>
+              <p className="text-slate-300 max-w-2xl mx-auto">
                 Click on any state or union territory to discover its rich heritage, iconic monuments, and cultural treasures.
               </p>
             </div>
             
-            <div className="bg-white/70 backdrop-blur-sm rounded-3xl p-8 shadow-2xl border border-orange-200/50">
+            <div className="bg-slate-800/80 backdrop-blur-sm rounded-3xl p-8 shadow-2xl border border-slate-700">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {stateUTInfo.map((item, index) => (
                   <div
                     key={item.name}
-                    className="group bg-white rounded-xl shadow-md hover:shadow-xl p-5 text-left hover:-translate-y-2 transition-all duration-300 cursor-pointer border border-orange-100 hover:border-orange-300 animate-fade-in"
+                    className="group bg-slate-700/80 rounded-xl shadow-md hover:shadow-xl hover:shadow-accent/20 p-5 text-left hover:-translate-y-2 transition-all duration-300 cursor-pointer border border-slate-600 hover:border-accent/50 animate-fade-in"
                     style={{ animationDelay: `${index * 50}ms` }}
                     onClick={() => handleStateClick(item)}
                   >
                     <div className="flex items-center mb-3">
-                      <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-full flex items-center justify-center mr-3 group-hover:scale-110 transition-transform">
+                      <div className="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mr-3 group-hover:scale-110 transition-transform">
                         <MapPin className="text-white" size={18} />
                       </div>
                       <div>
-                        <h2 className="text-lg font-bold text-gray-800 group-hover:text-orange-600 transition-colors">
+                        <h2 className="text-lg font-bold text-white group-hover:text-accent transition-colors">
                           {item.name}
                         </h2>
-                        <div className="flex items-center text-gray-500 text-sm">
+                        <div className="flex items-center text-slate-400 text-sm">
                           <Building className="mr-1" size={12} />
                           <span>{item.capital}</span>
                         </div>
@@ -286,18 +286,18 @@ const States = () => {
                     <div className="flex items-center justify-between mt-4">
                       <Badge 
                         variant="outline" 
-                        className="text-xs bg-orange-50 border-orange-200 text-orange-700 group-hover:bg-orange-100 transition-colors"
+                        className="text-xs bg-slate-600/50 border-slate-500 text-slate-300 group-hover:bg-accent/20 group-hover:border-accent group-hover:text-accent transition-colors"
                       >
                         Est. {item.established}
                       </Badge>
-                      <div className="flex items-center text-orange-500 group-hover:text-orange-600 transition-colors">
+                      <div className="flex items-center text-accent group-hover:text-primary transition-colors">
                         <span className="text-sm font-medium mr-2">Explore</span>
                         <ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />
                       </div>
                     </div>
 
                     {/* Hover overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-orange-500/10 to-red-500/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                    <div className="absolute inset-0 bg-gradient-to-r from-accent/10 to-primary/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
                   </div>
                 ))}
               </div>
@@ -306,17 +306,17 @@ const States = () => {
 
           {/* Enhanced Map Section */}
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-800 mb-4">Interactive India Map</h2>
-            <p className="text-gray-600 max-w-2xl mx-auto mb-8">
+            <h2 className="text-3xl font-bold text-white mb-4">Interactive India Map</h2>
+            <p className="text-slate-300 max-w-2xl mx-auto mb-8">
               Explore India's geographical diversity and heritage locations through our interactive map experience.
             </p>
           </div>
 
           <div className="relative max-w-6xl mx-auto">
             {/* Map Container with Enhanced Styling */}
-            <div className="relative bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-orange-200/50 hover:border-orange-300/70 transition-all duration-500">
+            <div className="relative bg-slate-800 rounded-3xl shadow-2xl overflow-hidden border-4 border-slate-700 hover:border-accent/50 transition-all duration-500">
               {/* Map Header */}
-              <div className="bg-gradient-to-r from-orange-500 to-red-500 p-4 text-white">
+              <div className="bg-gradient-to-r from-primary to-accent p-4 text-white">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
@@ -324,7 +324,7 @@ const States = () => {
                     </div>
                     <div>
                       <h3 className="font-bold text-lg">India Heritage Map</h3>
-                      <p className="text-sm text-orange-100">Interactive exploration of cultural sites</p>
+                      <p className="text-sm text-white/80">Interactive exploration of cultural sites</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
@@ -351,15 +351,15 @@ const States = () => {
 
                 {/* Map Overlay Controls */}
                 <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end">
-                  <div className="bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow-lg">
-                    <div className="text-sm font-medium text-gray-800 mb-1">Heritage Sites</div>
-                    <div className="text-xs text-gray-600">Click markers to explore locations</div>
+                  <div className="bg-slate-700/90 backdrop-blur-sm rounded-lg p-3 shadow-lg border border-slate-600">
+                    <div className="text-sm font-medium text-white mb-1">Heritage Sites</div>
+                    <div className="text-xs text-slate-300">Click markers to explore locations</div>
                   </div>
                   
                   <div className="flex gap-2">
                     <Button 
                       size="sm" 
-                      className="bg-white/90 hover:bg-white text-gray-800 shadow-lg"
+                      className="bg-accent hover:bg-accent/90 text-slate-900 shadow-lg"
                       onClick={() => {
                         const iframe = document.querySelector('iframe') as HTMLIFrameElement;
                         if (iframe) {
@@ -377,21 +377,21 @@ const States = () => {
 
             {/* Map Statistics */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
-              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 text-center shadow-lg border border-orange-100">
-                <div className="text-2xl font-bold text-orange-600 mb-1">42</div>
-                <div className="text-sm text-gray-600">UNESCO Sites</div>
+              <div className="bg-slate-700/70 backdrop-blur-sm rounded-xl p-4 text-center shadow-lg border border-slate-600">
+                <div className="text-2xl font-bold text-primary mb-1">42</div>
+                <div className="text-sm text-slate-300">UNESCO Sites</div>
               </div>
-              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 text-center shadow-lg border border-red-100">
-                <div className="text-2xl font-bold text-red-600 mb-1">5000+</div>
-                <div className="text-sm text-gray-600">Heritage Sites</div>
+              <div className="bg-slate-700/70 backdrop-blur-sm rounded-xl p-4 text-center shadow-lg border border-slate-600">
+                <div className="text-2xl font-bold text-accent mb-1">5000+</div>
+                <div className="text-sm text-slate-300">Heritage Sites</div>
               </div>
-              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 text-center shadow-lg border border-yellow-100">
-                <div className="text-2xl font-bold text-yellow-600 mb-1">36</div>
-                <div className="text-sm text-gray-600">States & UTs</div>
+              <div className="bg-slate-700/70 backdrop-blur-sm rounded-xl p-4 text-center shadow-lg border border-slate-600">
+                <div className="text-2xl font-bold text-secondary mb-1">36</div>
+                <div className="text-sm text-slate-300">States & UTs</div>
               </div>
-              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 text-center shadow-lg border border-green-100">
-                <div className="text-2xl font-bold text-green-600 mb-1">1000+</div>
-                <div className="text-sm text-gray-600">Monuments</div>
+              <div className="bg-slate-700/70 backdrop-blur-sm rounded-xl p-4 text-center shadow-lg border border-slate-600">
+                <div className="text-2xl font-bold text-turquoise mb-1">1000+</div>
+                <div className="text-sm text-slate-300">Monuments</div>
               </div>
             </div>
           </div>
@@ -400,10 +400,10 @@ const States = () => {
 
       {/* State Details Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden bg-slate-800 border-slate-700">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold text-gray-800 flex items-center">
-              <MapPin className="mr-2 text-orange-500" />
+            <DialogTitle className="text-2xl font-bold text-white flex items-center">
+              <MapPin className="mr-2 text-accent" />
               {selectedState?.name}
             </DialogTitle>
           </DialogHeader>
@@ -412,76 +412,76 @@ const States = () => {
             <ScrollArea className="max-h-[70vh] pr-6">
               <div className="space-y-6">
                 {/* Basic Info */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-orange-50 rounded-lg">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-slate-700/50 rounded-lg border border-slate-600">
                   <div className="text-center">
-                    <Calendar className="mx-auto mb-2 text-orange-600" size={20} />
-                    <p className="text-sm text-gray-600">Established</p>
-                    <p className="font-semibold">{selectedState.established}</p>
+                    <Calendar className="mx-auto mb-2 text-accent" size={20} />
+                    <p className="text-sm text-slate-400">Established</p>
+                    <p className="font-semibold text-white">{selectedState.established}</p>
                   </div>
                   <div className="text-center">
-                    <Building className="mx-auto mb-2 text-orange-600" size={20} />
-                    <p className="text-sm text-gray-600">Capital</p>
-                    <p className="font-semibold">{selectedState.capital}</p>
+                    <Building className="mx-auto mb-2 text-accent" size={20} />
+                    <p className="text-sm text-slate-400">Capital</p>
+                    <p className="font-semibold text-white">{selectedState.capital}</p>
                   </div>
                   <div className="text-center">
-                    <Ruler className="mx-auto mb-2 text-orange-600" size={20} />
-                    <p className="text-sm text-gray-600">Area</p>
-                    <p className="font-semibold">{selectedState.area}</p>
+                    <Ruler className="mx-auto mb-2 text-accent" size={20} />
+                    <p className="text-sm text-slate-400">Area</p>
+                    <p className="font-semibold text-white">{selectedState.area}</p>
                   </div>
                   <div className="text-center">
-                    <Users className="mx-auto mb-2 text-orange-600" size={20} />
-                    <p className="text-sm text-gray-600">Population</p>
-                    <p className="font-semibold">{selectedState.population}</p>
+                    <Users className="mx-auto mb-2 text-accent" size={20} />
+                    <p className="text-sm text-slate-400">Population</p>
+                    <p className="font-semibold text-white">{selectedState.population}</p>
                   </div>
                 </div>
 
                 {/* Description */}
-                <Card>
+                <Card className="bg-slate-700/50 border-slate-600">
                   <CardHeader>
-                    <CardTitle className="flex items-center text-lg">
-                      <Info className="mr-2 text-blue-600" />
+                    <CardTitle className="flex items-center text-lg text-white">
+                      <Info className="mr-2 text-turquoise" />
                       About {selectedState.name}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-gray-700 leading-relaxed">{selectedState.description}</p>
+                    <p className="text-slate-300 leading-relaxed">{selectedState.description}</p>
                   </CardContent>
                 </Card>
 
                 {/* Heritage */}
-                <Card>
+                <Card className="bg-slate-700/50 border-slate-600">
                   <CardHeader>
-                    <CardTitle className="flex items-center text-lg">
-                      <Crown className="mr-2 text-purple-600" />
+                    <CardTitle className="flex items-center text-lg text-white">
+                      <Crown className="mr-2 text-accent" />
                       Heritage & History
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="flex flex-wrap gap-2 mb-3">
                       {selectedState.heritage.map((item, index) => (
-                        <Badge key={index} variant="secondary" className="bg-purple-100 text-purple-800">
+                        <Badge key={index} variant="secondary" className="bg-accent/20 text-accent border-accent/30">
                           {item}
                         </Badge>
                       ))}
                     </div>
-                    <p className="text-gray-700">{selectedState.culture}</p>
+                    <p className="text-slate-300">{selectedState.culture}</p>
                   </CardContent>
                 </Card>
 
                 {/* Monuments */}
-                <Card>
+                <Card className="bg-slate-700/50 border-slate-600">
                   <CardHeader>
-                    <CardTitle className="flex items-center text-lg">
-                      <Landmark className="mr-2 text-red-600" />
+                    <CardTitle className="flex items-center text-lg text-white">
+                      <Landmark className="mr-2 text-primary" />
                       Famous Monuments & Sites
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                       {selectedState.monuments.map((monument, index) => (
-                        <div key={index} className="flex items-center p-2 bg-red-50 rounded">
-                          <Landmark className="mr-2 text-red-500" size={16} />
-                          <span className="text-sm">{monument}</span>
+                        <div key={index} className="flex items-center p-2 bg-slate-600/50 rounded border border-slate-500">
+                          <Landmark className="mr-2 text-primary" size={16} />
+                          <span className="text-sm text-slate-200">{monument}</span>
                         </div>
                       ))}
                     </div>
@@ -489,17 +489,17 @@ const States = () => {
                 </Card>
 
                 {/* Festivals */}
-                <Card>
+                <Card className="bg-slate-700/50 border-slate-600">
                   <CardHeader>
-                    <CardTitle className="flex items-center text-lg">
-                      <Heart className="mr-2 text-pink-600" />
+                    <CardTitle className="flex items-center text-lg text-white">
+                      <Heart className="mr-2 text-secondary" />
                       Festivals & Celebrations
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="flex flex-wrap gap-2">
                       {selectedState.festivals.map((festival, index) => (
-                        <Badge key={index} variant="outline" className="border-pink-300 text-pink-700">
+                        <Badge key={index} variant="outline" className="border-secondary text-secondary bg-secondary/10">
                           <Heart className="mr-1" size={12} />
                           {festival}
                         </Badge>
@@ -510,17 +510,17 @@ const States = () => {
 
                 {/* Languages and Famous For */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Card>
+                  <Card className="bg-slate-700/50 border-slate-600">
                     <CardHeader>
-                      <CardTitle className="flex items-center text-lg">
-                        <Globe className="mr-2 text-green-600" />
+                      <CardTitle className="flex items-center text-lg text-white">
+                        <Globe className="mr-2 text-turquoise" />
                         Languages
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="flex flex-wrap gap-2">
                         {selectedState.languages.map((language, index) => (
-                          <Badge key={index} variant="outline" className="border-green-300 text-green-700">
+                          <Badge key={index} variant="outline" className="border-turquoise text-turquoise bg-turquoise/10">
                             {language}
                           </Badge>
                         ))}
@@ -528,17 +528,17 @@ const States = () => {
                     </CardContent>
                   </Card>
 
-                  <Card>
+                  <Card className="bg-slate-700/50 border-slate-600">
                     <CardHeader>
-                      <CardTitle className="flex items-center text-lg">
-                        <Star className="mr-2 text-yellow-600" />
+                      <CardTitle className="flex items-center text-lg text-white">
+                        <Star className="mr-2 text-accent" />
                         Famous For
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="flex flex-wrap gap-2">
                         {selectedState.famousFor.map((item, index) => (
-                          <Badge key={index} variant="outline" className="border-yellow-300 text-yellow-700">
+                          <Badge key={index} variant="outline" className="border-accent text-accent bg-accent/10">
                             <Star className="mr-1" size={12} />
                             {item}
                           </Badge>
