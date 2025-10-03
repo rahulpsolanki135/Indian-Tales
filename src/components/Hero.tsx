@@ -2,37 +2,38 @@ import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-
+import { useTranslation } from 'react-i18next';
 const heroSlides = [
   {
     id: 1,
-    title: "Discover India's Living Heritage",
-    subtitle: "Journey through 5000 years of cultural magnificence and timeless traditions",
-    image: "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=1920&q=80" // Taj Mahal
+    titleKey: 'hero.slide1_title',
+    subtitleKey: 'hero.slide1_sub',
+    image: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=1920&q=80'
   },
   {
     id: 2,
-    title: "Celebrate Sacred Festivals",
-    subtitle: "Experience the divine colors, ancient rituals, and spiritual joy of India",
-    image: "https://images.unsplash.com/photo-1558431382-27e303142255?w=1920&q=80" // Holi
+    titleKey: 'hero.slide2_title',
+    subtitleKey: 'hero.slide2_sub',
+    image: 'https://images.unsplash.com/photo-1558431382-27e303142255?w=1920&q=80'
   },
   {
     id: 3,
-    title: "Marvel at Architectural Wonders",
-    subtitle: "From magnificent temples to majestic palaces and historic monuments",
-    image: "https://images.unsplash.com/photo-1609920658906-8223bd289001?w=1920&q=80" // Indian architecture
+    titleKey: 'hero.slide3_title',
+    subtitleKey: 'hero.slide3_sub',
+    image: 'https://images.unsplash.com/photo-1609920658906-8223bd289001?w=1920&q=80'
   },
   {
     id: 4,
-    title: "Preserve Ancient Craftsmanship",
-    subtitle: "Support master artisans keeping millennia-old traditions alive",
-    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1920&q=80" // Crafts
+    titleKey: 'hero.slide4_title',
+    subtitleKey: 'hero.slide4_sub',
+    image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1920&q=80'
   }
 ];
 
 const Hero = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -71,10 +72,10 @@ const Hero = () => {
           <div className="relative h-full container mx-auto px-4 flex items-center">
             <div className="max-w-2xl text-white animate-fade-in">
               <h1 className="text-4xl md:text-6xl font-bold mb-4 leading-tight">
-                {slide.title}
+                {t(slide.titleKey)}
               </h1>
               <p className="text-xl md:text-2xl mb-8 text-white/90">
-                {slide.subtitle}
+                {t(slide.subtitleKey)}
               </p>
               <div className="flex flex-wrap gap-4">
                 <Button 
@@ -82,7 +83,7 @@ const Hero = () => {
                   className="hero-gradient text-white shadow-lg hover:shadow-[var(--shadow-glow)]"
                   onClick={() => navigate('/states')}
                 >
-                  Explore Heritage
+                  {t('hero.explore')}
                 </Button>
                 <Button 
                   size="lg" 
@@ -90,7 +91,7 @@ const Hero = () => {
                   className="bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20"
                   onClick={() => navigate('/ARVR')}
                 >
-                  Virtual Tours
+                  {t('hero.virtual')}
                 </Button>
               </div>
             </div>

@@ -4,28 +4,31 @@ import { Menu, X, MapPin, Calendar, Camera, ShoppingBag, BookOpen, Mail, User, L
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/useAuth";
+import { useTranslation } from 'react-i18next';
+import { supportedLanguages } from '@/i18n';
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { user, userRole, signOut } = useAuth();
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
 
   // Main navigation items
   const mainNavItems = [
-    { name: "Home", path: "/", icon: null },
-    { name: "States & UT", path: "/states", icon: MapPin },
-    { name: "Festivals", path: "/festivals", icon: Calendar },
-    { name: "Heritage Sites", path: "/heritage", icon: Camera },
-    { name: "AR/VR", path: "/ARVR", icon: ScanEye },
+    { key: 'home', path: '/', icon: null },
+    { key: 'states', path: '/states', icon: MapPin },
+    { key: 'festivals', path: '/festivals', icon: Calendar },
+    { key: 'heritage', path: '/heritage', icon: Camera },
+    { key: 'arvr', path: '/ARVR', icon: ScanEye },
   ];
 
   // Items that go in the "Others" dropdown
   const othersItems = [
-    { name: "Gallery", path: "/gallery", icon: Camera },
-    { name: "Marketplace", path: "/marketplace", icon: ShoppingBag },
-    { name: "Blog", path: "/blog", icon: BookOpen },
-    { name: "About Me", path: "/about-me", icon: User, requireAuth: true },
-    { name: "Contact", path: "/contact", icon: Mail },
+    { key: 'gallery', path: '/gallery', icon: Camera },
+    { key: 'marketplace', path: '/marketplace', icon: ShoppingBag },
+    { key: 'blog', path: '/blog', icon: BookOpen },
+    { key: 'about', path: '/about-me', icon: User, requireAuth: true },
+    { key: 'contact', path: '/contact', icon: Mail },
   ];
 
   return (
@@ -51,10 +54,10 @@ const Navigation = () => {
           <div className="hidden md:flex items-center space-x-1">
             {/* Main navigation items */}
             {mainNavItems.map((item) => (
-              <Link key={item.name} to={item.path}>
+              <Link key={item.key} to={item.path}>
                 <Button variant="ghost" className="hover:bg-primary/10 hover:text-primary transition-colors">
                   {item.icon && <item.icon className="w-4 h-4 mr-2" />}
-                  {item.name}
+                  {t(`nav.${item.key}`)}
                 </Button>
               </Link>
             ))}
@@ -64,7 +67,7 @@ const Navigation = () => {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="hover:bg-primary/10 hover:text-primary transition-colors group">
                   <MoreHorizontal className="w-4 h-4 mr-2" />
-                  Others
+                  {t('nav.others')}
                   <ChevronDown className="w-3 h-3 ml-1 transition-transform group-data-[state=open]:rotate-180" />
                 </Button>
               </DropdownMenuTrigger>
@@ -74,40 +77,70 @@ const Navigation = () => {
                   if (item.requireAuth && !user) return null;
                   
                   return (
-                    <DropdownMenuItem key={item.name} asChild>
+                    <DropdownMenuItem key={item.key} asChild>
                       <Link to={item.path} className="flex items-center w-full hover:bg-primary/10 hover:text-primary transition-colors">
                         {item.icon && <item.icon className="w-4 h-4 mr-2" />}
-                        {item.name}
+                        {t(`nav.${item.key}`)}
                       </Link>
                     </DropdownMenuItem>
                   );
                 })}
               </DropdownMenuContent>
             </DropdownMenu>
+
+            {/* Language Switcher */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="ml-2 flex items-center gap-2 hover:bg-primary/10 hover:text-primary">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                    <path d="M4 5h7"></path>
+                    <path d="M9 3v2c0 4.418 -2.239 8 -5 8"></path>
+                    <path d="M5 9c0 2.144 2.952 3.908 6.7 4"></path>
+                    <path d="M12 20l4 -9l4 9"></path>
+                    <path d="M19.1 18h-6.2"></path>
+                  </svg>
+                  <span className="text-sm">{i18n.language.toUpperCase()}</span>
+                  <ChevronDown className="w-3 h-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-40 bg-background/95 backdrop-blur-md border border-border shadow-lg">
+                {supportedLanguages.map(lang => (
+                  <DropdownMenuItem
+                    key={lang.code}
+                    className="flex items-center justify-between cursor-pointer"
+                    onClick={() => i18n.changeLanguage(lang.code)}
+                  >
+                    <span>{lang.native}</span>
+                    {i18n.language === lang.code && <span className="text-primary text-xs">✓</span>}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             {/* Desktop Auth Section */}
-            <div className="flex items-center gap-2 ml-4">
+            <div className="flex items-center gap-2 ml-2">
               {user ? (
                 <>
                   {userRole === 'volunteer' && (
                     <Button variant="outline" size="sm" onClick={() => navigate('/volunteer-dashboard')}>
                       <Shield className="h-4 w-4 mr-2" />
-                      Dashboard
+                      {t('nav.dashboard')}
                     </Button>
                   )}
                   <div className="flex items-center gap-2 text-sm px-3">
                     <span className="text-muted-foreground">
-                      {userRole === 'volunteer' ? 'Heritage Guardian' : 'Heritage Explorer'}
+                      {userRole === 'volunteer' ? t('roles.guardian') : t('roles.explorer')}
                     </span>
                   </div>
                   <Button variant="outline" size="sm" onClick={signOut}>
                     <LogOut className="h-4 w-4 mr-2" />
-                    Logout
+                    {t('nav.logout')}
                   </Button>
                 </>
               ) : (
                 <Button variant="default" size="sm" onClick={() => navigate('/auth')}>
                   <User className="h-4 w-4 mr-2" />
-                  Login
+                  {t('nav.login')}
                 </Button>
               )}
             </div>
@@ -138,7 +171,7 @@ const Navigation = () => {
               {/* Main navigation items */}
               {mainNavItems.map((item, index) => (
                 <Link 
-                  key={item.name} 
+                  key={item.key} 
                   to={item.path} 
                   onClick={() => setIsOpen(false)}
                   style={{ animationDelay: `${index * 50}ms` }}
@@ -146,7 +179,7 @@ const Navigation = () => {
                 >
                   <Button variant="ghost" className="w-full justify-start hover:bg-primary/10 hover:text-primary transition-all duration-200 py-3">
                     {item.icon && <item.icon className="w-4 h-4 mr-3" />}
-                    <span className="text-sm font-medium">{item.name}</span>
+                    <span className="text-sm font-medium">{t(`nav.${item.key}`)}</span>
                   </Button>
                 </Link>
               ))}
@@ -155,7 +188,7 @@ const Navigation = () => {
               <div className="px-4 py-2 mt-2">
                 <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                   <MoreHorizontal className="w-4 h-4" />
-                  Others
+                  {t('nav.others')}
                 </div>
               </div>
               
@@ -166,7 +199,7 @@ const Navigation = () => {
                 
                 return (
                   <Link 
-                    key={item.name} 
+                    key={item.key} 
                     to={item.path} 
                     onClick={() => setIsOpen(false)}
                     style={{ animationDelay: `${(mainNavItems.length + index) * 50}ms` }}
@@ -174,7 +207,7 @@ const Navigation = () => {
                   >
                     <Button variant="ghost" className="w-full justify-start hover:bg-primary/10 hover:text-primary transition-all duration-200 py-3 ml-4">
                       {item.icon && <item.icon className="w-4 h-4 mr-3" />}
-                      <span className="text-sm font-medium">{item.name}</span>
+                      <span className="text-sm font-medium">{t(`nav.${item.key}`)}</span>
                     </Button>
                   </Link>
                 );
@@ -186,7 +219,7 @@ const Navigation = () => {
                     <div className="flex items-center gap-2 text-sm mb-3 px-4 py-2 bg-muted/50 rounded-lg mx-2">
                       <User className="h-4 w-4 text-primary" />
                       <span className="text-muted-foreground font-medium">
-                        {userRole === 'volunteer' ? 'Heritage Guardian' : 'Heritage Explorer'}
+                        {userRole === 'volunteer' ? t('roles.guardian') : t('roles.explorer')}
                       </span>
                     </div>
                     <div className="px-2 space-y-2">
@@ -198,7 +231,7 @@ const Navigation = () => {
                           className="w-full py-3 border-primary/20 hover:bg-primary/10 hover:text-primary"
                         >
                           <Shield className="h-4 w-4 mr-2" />
-                          Volunteer Dashboard
+                          {t('nav.dashboard')}
                         </Button>
                       )}
                       <Button 
@@ -208,7 +241,7 @@ const Navigation = () => {
                         className="w-full py-3 border-destructive/20 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
                       >
                         <LogOut className="h-4 w-4 mr-2" />
-                        Logout
+                        {t('nav.logout')}
                       </Button>
                     </div>
                   </>
@@ -221,7 +254,7 @@ const Navigation = () => {
                       className="w-full py-3 bg-primary hover:bg-primary/90"
                     >
                       <User className="h-4 w-4 mr-2" />
-                      Login
+                      {t('nav.login')}
                     </Button>
                   </div>
                 )}

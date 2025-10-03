@@ -113,7 +113,7 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
     id: 4,
     name: "Metal Crafts",
     description: "Brass sculptures, copper utensils, and silver jewelry from skilled metalworkers",
-    icon: "⚱️",
+    icon: "⚱",
     price: "₹800 - ₹12,000",
     artisans: "15+ Artisans",
     rating: 4.6
@@ -154,7 +154,7 @@ const MARKETPLACE_PRODUCTS: MarketplaceProduct[] = [
     leadTime: "Ships in 3 days",
     sustainable: true,
     isLimited: true,
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80"
+    image: "https://www.bing.com/th/id/OIP.ExAEcpSn4L9aXrZHfVIZZgHaEJ?w=272&h=211&c=8&rs=1&qlt=90&o=6&cb=12&dpr=1.8&pid=3.1&rm=2"
   },
   {
     id: "prod-tx-02",
@@ -171,7 +171,7 @@ const MARKETPLACE_PRODUCTS: MarketplaceProduct[] = [
     leadTime: "Made to order in 7 days",
     sustainable: false,
     isLimited: true,
-    image: "https://images.unsplash.com/photo-1514996937319-344454492b37?auto=format&fit=crop&w=900&q=80"
+    image: "https://www.bing.com/th/id/OIP.scwM5zLzr9FpSRciS4_SkQHaLI?w=160&h=211&c=8&rs=1&qlt=90&o=6&cb=12&dpr=1.8&pid=3.1&rm=2"
   },
   {
     id: "prod-tx-03",
@@ -188,7 +188,7 @@ const MARKETPLACE_PRODUCTS: MarketplaceProduct[] = [
     leadTime: "Dispatched in 2 days",
     sustainable: true,
     isLimited: false,
-    image: "https://images.unsplash.com/photo-1525171254930-643fc658b64e?auto=format&fit=crop&w=900&q=80"
+    image: "https://www.bing.com/th/id/OIP.Q4Tm8Dw6eNAx_XPRvrzr0gHaJ4?w=171&h=211&c=8&rs=1&qlt=90&o=6&cb=12&dpr=1.8&pid=3.1&rm=2"
   },
   {
     id: "prod-cl-01",
@@ -205,7 +205,7 @@ const MARKETPLACE_PRODUCTS: MarketplaceProduct[] = [
     leadTime: "Ships in 4 days",
     sustainable: true,
     isLimited: true,
-    image: "https://images.unsplash.com/photo-1523419409543-0c1df022bdd1?auto=format&fit=crop&w=900&q=80"
+    image: "https://www.bing.com/th/id/OIP.0zurue2exVySUBS6Oaga0gHaHc?w=206&h=211&c=8&rs=1&qlt=90&o=6&cb=12&dpr=1.8&pid=3.1&rm=2"
   },
   {
     id: "prod-cl-02",
@@ -222,7 +222,7 @@ const MARKETPLACE_PRODUCTS: MarketplaceProduct[] = [
     leadTime: "Ships in 5 days",
     sustainable: true,
     isLimited: false,
-    image: "https://images.unsplash.com/photo-1528825871115-3581a5387919?auto=format&fit=crop&w=900&q=80"
+    image: "https://www.bing.com/th/id/OIP.JDkUWOlJCX81lrDOOKZNpAHaHa?w=180&h=211&c=8&rs=1&qlt=90&o=6&cb=12&dpr=1.8&pid=3.1&rm=2"
   },
   {
     id: "prod-wood-01",
@@ -239,7 +239,7 @@ const MARKETPLACE_PRODUCTS: MarketplaceProduct[] = [
     leadTime: "Ships in 3 days",
     sustainable: true,
     isLimited: true,
-    image: "https://images.unsplash.com/photo-1523410773850-8284d4c0fe0d?auto=format&fit=crop&w=900&q=80"
+    image: "https://www.bing.com/th/id/OIP.zPXnjVQtEjuxYTjf4Gs7sQHaFg?w=262&h=211&c=8&rs=1&qlt=90&o=6&cb=12&dpr=1.8&pid=3.1&rm=2"
   },
   {
     id: "prod-wood-02",
@@ -256,7 +256,7 @@ const MARKETPLACE_PRODUCTS: MarketplaceProduct[] = [
     leadTime: "Ships in 6 days",
     sustainable: true,
     isLimited: true,
-    image: "https://images.unsplash.com/photo-1603190287605-e6ade32fa852?auto=format&fit=crop&w=900&q=80"
+    image: "https://www.bing.com/th/id/OIP.0W0W0i2aT5mEpZ3OV6iQogHaFj?w=255&h=211&c=8&rs=1&qlt=90&o=6&cb=12&dpr=1.8&pid=3.1&rm=2"
   },
   {
     id: "prod-stone-01",
@@ -273,7 +273,7 @@ const MARKETPLACE_PRODUCTS: MarketplaceProduct[] = [
     leadTime: "Ships in 4 days",
     sustainable: false,
     isLimited: false,
-    image: "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=900&q=80"
+    image: "https://th.bing.com/th/id/OIP.frxwWvwdJtImCtL1goag6QHaGc?w=252&h=218&c=7&r=0&o=7&cb=12&dpr=1.8&pid=1.7&rm=3"
   },
   {
     id: "prod-art-01",
@@ -290,7 +290,7 @@ const MARKETPLACE_PRODUCTS: MarketplaceProduct[] = [
     leadTime: "Ships in 4 days",
     sustainable: true,
     isLimited: true,
-    image: "https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?auto=format&fit=crop&w=900&q=80"
+    image: "https://i.pinimg.com/originals/d2/c1/83/d2c183b683430111613eebbe3da64605.jpg"
   },
   {
     id: "prod-art-02",
@@ -307,7 +307,7 @@ const MARKETPLACE_PRODUCTS: MarketplaceProduct[] = [
     leadTime: "Ships in 3 days",
     sustainable: true,
     isLimited: false,
-    image: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=900&q=80"
+    image: "https://www.bing.com/th/id/OIP.0idRfmZ4Dqz3rZvOXUU2pwHaHa?w=211&h=211&c=8&rs=1&qlt=90&o=6&cb=12&dpr=1.8&pid=3.1&rm=2"
   }
 ];
 
@@ -329,7 +329,9 @@ const STATS = [
 const maskEmail = (value: string) => {
   if (!value.includes("@")) return value;
   const [local, domain] = value.split("@");
-  const maskedLocal = local.length <= 2 ? `${local[0] ?? "*"}*` : `${local.slice(0, 2)}***`;
+  const maskedLocal = local.length <= 2
+    ? `${local[0] ?? '*'}*`
+    : `${local.slice(0, 2)}***`;
   return `${maskedLocal}@${domain}`;
 };
 
@@ -714,7 +716,7 @@ const Marketplace = () => {
                           favorites.includes(product.id) ? "text-rose-500" : "text-gray-600"
                         }`}
                       >
-                        <Heart className={`w-5 h-5 ${favorites.includes(product.id) ? "fill-current" : ""}`} />
+                        <Heart className={`w-5 h-5 ${favorites.includes(product.id) ? 'fill-current' : ''}`} />
                       </Button>
                     </div>
 
