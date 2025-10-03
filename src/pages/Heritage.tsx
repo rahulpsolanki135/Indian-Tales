@@ -1,10 +1,33 @@
+import React, { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { MapPin, Search, Heart, Share2, Calendar, Star, Users, Award, Info, Eye } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useToast } from "@/hooks/use-toast";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
-import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, Award } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
-const sites = [
+interface HeritageSite {
+  name: string;
+  location: string;
+  type: string;
+  image: string;
+  rating?: number;
+  description?: string;
+  bestTimeToVisit?: string;
+  ticketPrice?: string;
+  architecture?: string;
+  longDescription?: string;
+  highlights?: string[];
+  significance?: string;
+  yearBuilt?: string;
+  visitorsPerYear?: string;
+}
+
+const sites: HeritageSite[] = [
   {
     name: "Taj Mahal",
     location: "Agra, Uttar Pradesh",
@@ -92,11 +115,76 @@ const sites = [
 ];
 
 const Heritage = () => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedState, setSelectedState] = useState("all");
+  const [selectedType, setSelectedType] = useState("all");
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [selectedSite, setSelectedSite] = useState<HeritageSite | null>(null);
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  // Load favorites from localStorage
+  useEffect(() => {
+    const savedFavorites = localStorage.getItem("heritage-favorites");
+    if (savedFavorites) {
+      setFavorites(JSON.parse(savedFavorites));
+    }
+  }, []);
+
+  // Save favorites to localStorage
+  const toggleFavorite = (siteName: string) => {
+    const newFavorites = favorites.includes(siteName)
+      ? favorites.filter(fav => fav !== siteName)
+      : [...favorites, siteName];
+    
+    setFavorites(newFavorites);
+    localStorage.setItem("heritage-favorites", JSON.stringify(newFavorites));
+    
+    toast({
+      title: favorites.includes(siteName) ? "Removed from favorites" : "Added to favorites",
+      description: `${siteName} ${favorites.includes(siteName) ? "removed from" : "added to"} your favorites`,
+    });
+  };
+
+  // Filter sites based on search and filters
+  const filteredSites = sites.filter((site: HeritageSite) => {
+    const matchesSearch = site.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         site.location.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesState = selectedState === "all" || site.location.toLowerCase().includes(selectedState.toLowerCase());
+    const matchesType = selectedType === "all" || site.type.toLowerCase().includes(selectedType.toLowerCase());
+    
+    return matchesSearch && matchesState && matchesType;
+  });
+
+  const shareSite = (site: HeritageSite) => {
+    if (navigator.share) {
+      navigator.share({
+        title: site.name,
+        text: `Check out ${site.name} - ${site.description ?? "Discover this heritage treasure"}`,
+        url: window.location.href,
+      });
+    } else {
+      navigator.clipboard.writeText(`${site.name} - ${site.description ?? "Discover this heritage treasure"} - ${window.location.href}`);
+      toast({
+        title: "Link copied!",
+        description: "Heritage site details copied to clipboard",
+      });
+    }
+  };
+
+  const startVirtualTour = (siteName: string) => {
+    toast({
+      title: "Virtual Tour",
+      description: `Starting virtual tour of ${siteName}. Full 360° tours coming soon!`,
+    });
+  };
+
   return (
     <div className="min-h-screen">
       <Navigation />
       <div className="pt-24 section-padding">
         <div className="container mx-auto">
+          {/* Header Section */}
           <div className="text-center mb-12 animate-fade-in">
             <div className="inline-flex items-center gap-2 bg-accent/10 text-accent px-4 py-2 rounded-full mb-4">
               <Award className="w-5 h-5" />
@@ -106,13 +194,64 @@ const Heritage = () => {
               Explore India's Magnificent Heritage
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              Discover ancient temples, grand forts, and architectural marvels
-              that tell the story of India's glorious past
+              Discover ancient temples, grand forts, and architectural marvels that tell the story of India's glorious past
             </p>
+            
+            {favorites.length > 0 && (
+              <div className="mt-4 flex items-center justify-center gap-2 text-accent">
+                <Heart className="w-5 h-5 fill-current" />
+                <span className="font-medium">{favorites.length} favorites</span>
+              </div>
+            )}
           </div>
 
+          {/* Search and Filter Section */}
+          <div className="mb-8 space-y-4">
+            <div className="flex flex-col md:flex-row gap-4 items-center justify-center">
+              <div className="relative flex-1 max-w-md">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                <Input
+                  placeholder="Search heritage sites..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+              
+              <div className="flex gap-2">
+                <select
+                  value={selectedState}
+                  onChange={(e) => setSelectedState(e.target.value)}
+                  className="px-4 py-2 border rounded-md bg-background"
+                >
+                  <option value="all">All States</option>
+                  <option value="uttar pradesh">Uttar Pradesh</option>
+                  <option value="delhi">Delhi</option>
+                  <option value="karnataka">Karnataka</option>
+                  <option value="rajasthan">Rajasthan</option>
+                  <option value="gujarat">Gujarat</option>
+                  <option value="west bengal">West Bengal</option>
+                  <option value="bihar">Bihar</option>
+                </select>
+                
+                <select
+                  value={selectedType}
+                  onChange={(e) => setSelectedType(e.target.value)}
+                  className="px-4 py-2 border rounded-md bg-background"
+                >
+                  <option value="all">All Types</option>
+                  <option value="unesco">UNESCO Sites</option>
+                  <option value="temple">Temples</option>
+                  <option value="fort">Forts</option>
+                  <option value="monument">Monuments</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Sites Grid */}
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {sites.map((site, index) => (
+            {filteredSites.map((site, index) => (
               <Card
                 key={index}
                 className="group overflow-hidden border-0 shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-glow)] transition-all duration-300 hover:-translate-y-2 animate-fade-in"
@@ -125,29 +264,219 @@ const Heritage = () => {
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                  <div className="absolute top-4 right-4">
-                    <span className="bg-accent/90 text-accent-foreground text-xs font-semibold px-3 py-1 rounded-full">
+                  
+                  {/* Top badges and controls */}
+                  <div className="absolute top-4 left-4 right-4 flex justify-between items-start">
+                    <Badge className="bg-accent/90 text-accent-foreground">
                       {site.type}
-                    </span>
+                    </Badge>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="bg-black/50 text-white hover:bg-black/70 p-2"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          shareSite(site);
+                        }}
+                      >
+                        <Share2 className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="bg-black/50 text-white hover:bg-black/70 p-2"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleFavorite(site.name);
+                        }}
+                      >
+                        <Heart 
+                          className={`w-4 h-4 ${favorites.includes(site.name) ? 'fill-red-500 text-red-500' : ''}`} 
+                        />
+                      </Button>
+                    </div>
                   </div>
+
+                  {/* Bottom content */}
                   <div className="absolute bottom-4 left-4 right-4 text-white">
                     <h3 className="text-xl font-bold mb-1">{site.name}</h3>
-                    <p className="flex items-center gap-1 text-sm">
-                      <MapPin className="w-4 h-4" />
-                      {site.location}
-                    </p>
+                    <div className="flex items-center justify-between">
+                      <p className="flex items-center gap-1 text-sm">
+                        <MapPin className="w-4 h-4" />
+                        {site.location}
+                      </p>
+                      <div className="flex items-center gap-1">
+                        <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                        <span className="text-sm font-medium">{site.rating !== undefined ? site.rating.toFixed(1) : "N/A"}</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
+
                 <CardContent className="p-6">
-                  <Button className="w-full hero-gradient text-white">
-                    Explore Site
-                  </Button>
+                  <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+                    {site.description ?? "Detailed description coming soon."}
+                  </p>
+                  
+                  <div className="flex gap-2">
+                    <Button 
+                      className="flex-1 hero-gradient text-white"
+                      onClick={() => setSelectedSite(site)}
+                    >
+                      <Info className="w-4 h-4 mr-2" />
+                      Details
+                    </Button>
+                    <Button
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => startVirtualTour(site.name)}
+                    >
+                      <Eye className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}
           </div>
+
+          {filteredSites.length === 0 && (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">No heritage sites found matching your criteria.</p>
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Site Details Modal */}
+      <Dialog open={!!selectedSite} onOpenChange={() => setSelectedSite(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          {selectedSite && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="text-2xl flex items-center gap-2">
+                  {selectedSite.name}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => toggleFavorite(selectedSite.name)}
+                  >
+                    <Heart 
+                      className={`w-5 h-5 ${favorites.includes(selectedSite.name) ? 'fill-red-500 text-red-500' : ''}`} 
+                    />
+                  </Button>
+                </DialogTitle>
+              </DialogHeader>
+              
+              <div className="space-y-6">
+                <div className="relative h-64 rounded-lg overflow-hidden">
+                  <img
+                    src={selectedSite.image}
+                    alt={selectedSite.name}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute top-4 left-4">
+                    <Badge className="bg-accent/90 text-accent-foreground">
+                      {selectedSite.type}
+                    </Badge>
+                  </div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="font-semibold mb-2 flex items-center gap-2">
+                        <MapPin className="w-4 h-4" />
+                        Location
+                      </h3>
+                      <p className="text-muted-foreground">{selectedSite.location}</p>
+                    </div>
+
+                    <div>
+                      <h3 className="font-semibold mb-2 flex items-center gap-2">
+                        <Star className="w-4 h-4" />
+                        Rating
+                      </h3>
+                      <p className="text-muted-foreground">{selectedSite.rating !== undefined ? `${selectedSite.rating}/5` : "Not yet rated"}</p>
+                    </div>
+
+                    <div>
+                      <h3 className="font-semibold mb-2 flex items-center gap-2">
+                        <Calendar className="w-4 h-4" />
+                        Built
+                      </h3>
+                      <p className="text-muted-foreground">{selectedSite.yearBuilt ?? "Information coming soon."}</p>
+                    </div>
+
+                    <div>
+                      <h3 className="font-semibold mb-2 flex items-center gap-2">
+                        <Users className="w-4 h-4" />
+                        Annual Visitors
+                      </h3>
+                      <p className="text-muted-foreground">{selectedSite.visitorsPerYear ?? "Information coming soon."}</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="font-semibold mb-2">Best Time to Visit</h3>
+                      <p className="text-muted-foreground">{selectedSite.bestTimeToVisit ?? "Information coming soon."}</p>
+                    </div>
+
+                    <div>
+                      <h3 className="font-semibold mb-2">Entry Fee</h3>
+                      <p className="text-muted-foreground">{selectedSite.ticketPrice ?? "Information coming soon."}</p>
+                    </div>
+
+                    <div>
+                      <h3 className="font-semibold mb-2">Architecture</h3>
+                      <p className="text-muted-foreground">{selectedSite.architecture ?? "Details coming soon."}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="font-semibold mb-2">Description</h3>
+                  <p className="text-muted-foreground leading-relaxed">{selectedSite.longDescription ?? selectedSite.description ?? "Detailed description coming soon."}</p>
+                </div>
+
+                <div>
+                  <h3 className="font-semibold mb-2">Highlights</h3>
+                  {selectedSite.highlights?.length ? (
+                    <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                      {selectedSite.highlights.map((highlight: string, index: number) => (
+                        <li key={index}>{highlight}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-muted-foreground">Highlights will be added soon.</p>
+                  )}
+                </div>
+
+                <div>
+                  <h3 className="font-semibold mb-2">Historical Significance</h3>
+                  <p className="text-muted-foreground leading-relaxed">{selectedSite.significance ?? "Historical significance details coming soon."}</p>
+                </div>
+
+                <div className="flex gap-4 pt-4">
+                  <Button 
+                    onClick={() => startVirtualTour(selectedSite.name)} 
+                    className="hero-gradient text-white"
+                  >
+                    <Eye className="w-4 h-4 mr-2" />
+                    Virtual Tour
+                  </Button>
+                  <Button variant="outline" onClick={() => shareSite(selectedSite)}>
+                    <Share2 className="w-4 h-4 mr-2" />
+                    Share
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
       <Footer />
     </div>
   );
