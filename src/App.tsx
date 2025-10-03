@@ -1,4 +1,5 @@
 import Navigation from "./components/Navigation"; // Import Navigation component
+import ProtectedRoute from "./components/ProtectedRoute"; // Import Protected Route component
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -44,19 +45,51 @@ const App = () => (
               <Route path="/festivals" element={<Festivals />} />
               <Route path="/heritage" element={<Heritage />} />
               <Route path="/gallery" element={<Gallery />} />
-              <Route path="/marketplace" element={<Marketplace />} />
-              <Route path="/cart" element={<Cart />} />
-              <Route path="/wishlist" element={<Wishlist />} />
-              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/marketplace" element={
+                <ProtectedRoute>
+                  <Marketplace />
+                </ProtectedRoute>
+              } />
+              <Route path="/cart" element={
+                <ProtectedRoute>
+                  <Cart />
+                </ProtectedRoute>
+              } />
+              <Route path="/wishlist" element={
+                <ProtectedRoute>
+                  <Wishlist />
+                </ProtectedRoute>
+              } />
+              <Route path="/checkout" element={
+                <ProtectedRoute>
+                  <Checkout />
+                </ProtectedRoute>
+              } />
               <Route path="/blog" element={<Blog />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
-              <Route path="/ARVR" element={<ARVR />} />  {/* AR/VR route added here */}
-              <Route path="/volunteer-dashboard" element={<VolunteerDashboard />} />  {/* Volunteer Dashboard route */}
-              <Route path="/about-me" element={<AboutMe />} />  {/* About Me route */}
+              <Route path="/ARVR" element={
+                <ProtectedRoute>
+                  <ARVR />
+                </ProtectedRoute>
+              } />  {/* AR/VR route protected */}
+              <Route path="/volunteer-dashboard" element={
+                <ProtectedRoute requireRole="volunteer">
+                  <VolunteerDashboard />
+                </ProtectedRoute>
+              } />  {/* Volunteer Dashboard route */}
+              <Route path="/about-me" element={
+                <ProtectedRoute>
+                  <AboutMe />
+                </ProtectedRoute>
+              } />  {/* About Me route */}
               <Route path="/map" element={<Map />} />  {/* Map route */}
-              <Route path="/game" element={<GameHub />} />  {/* Game Hub route */}
+              <Route path="/game" element={
+                <ProtectedRoute>
+                  <GameHub />
+                </ProtectedRoute>
+              } />  {/* Game Hub route protected */}
               <Route path="/test" element={<SupabaseConnectionTest />} />  {/* Test route */}
               <Route path="*" element={<NotFound />} />
             </Routes>

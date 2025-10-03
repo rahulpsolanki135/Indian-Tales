@@ -24,16 +24,16 @@ const Navigation = () => {
     { key: 'states', path: '/states', icon: MapPin },
     { key: 'festivals', path: '/festivals', icon: Calendar },
     { key: 'heritage', path: '/heritage', icon: Camera },
-    { key: 'arvr', path: '/ARVR', icon: ScanEye },
-    { key: 'game', path: '/game', icon: Gamepad2 }, // Game Hub navigation
+    { key: 'arvr', path: '/ARVR', icon: ScanEye, requireAuth: true },
+    { key: 'game', path: '/game', icon: Gamepad2, requireAuth: true }, // Game Hub navigation
   ];
 
   // Items that go in the "Others" dropdown
   const othersItems = [
     { key: 'gallery', path: '/gallery', icon: Camera },
-    { key: 'marketplace', path: '/marketplace', icon: ShoppingBag },
-    { key: 'cart', path: '/cart', icon: ShoppingCart, badge: itemCount },
-    { key: 'wishlist', path: '/wishlist', icon: Heart, badge: wishlistCount },
+    { key: 'marketplace', path: '/marketplace', icon: ShoppingBag, requireAuth: true },
+    { key: 'cart', path: '/cart', icon: ShoppingCart, badge: itemCount, requireAuth: true },
+    { key: 'wishlist', path: '/wishlist', icon: Heart, badge: wishlistCount, requireAuth: true },
     { key: 'blog', path: '/blog', icon: BookOpen },
     { key: 'map', path: '/map', icon: MapPin },
     { key: 'about', path: '/about-me', icon: User, requireAuth: true },
@@ -63,14 +63,23 @@ const Navigation = () => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-1">
             {/* Main navigation items */}
-            {mainNavItems.map((item) => (
-              <Link key={item.key} to={item.path}>
-                <Button variant="ghost" className="hover:bg-primary/10 hover:text-primary transition-colors">
-                  {item.icon && <item.icon className="w-4 h-4 mr-2" />}
-                  {item.key === 'game' ? 'Game' : t(`nav.${item.key}`)}
-                </Button>
-              </Link>
-            ))}
+            {mainNavItems.map((item) => {
+              const handleClick = (e: React.MouseEvent) => {
+                if (item.requireAuth && !user) {
+                  e.preventDefault();
+                  navigate('/auth');
+                }
+              };
+              
+              return (
+                <Link key={item.key} to={item.path} onClick={handleClick}>
+                  <Button variant="ghost" className="hover:bg-primary/10 hover:text-primary transition-colors">
+                    {item.icon && <item.icon className="w-4 h-4 mr-2" />}
+                    {item.key === 'game' ? 'Game' : t(`nav.${item.key}`)}
+                  </Button>
+                </Link>
+              );
+            })}
             
             {/* Others dropdown */}
             <DropdownMenu>
@@ -83,14 +92,19 @@ const Navigation = () => {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48 bg-background/95 backdrop-blur-md border border-border shadow-lg">
                 {othersItems.map((item) => {
-                  // Skip items that require authentication if user is not authenticated
-                  if (item.requireAuth && !user) return null;
                   // Skip volunteer dashboard if user is not a volunteer
                   if (item.requireRole === 'volunteer' && userRole !== 'volunteer') return null;
                   
+                  const handleClick = (e: React.MouseEvent) => {
+                    if (item.requireAuth && !user) {
+                      e.preventDefault();
+                      navigate('/auth');
+                    }
+                  };
+                  
                   return (
                     <DropdownMenuItem key={item.key} asChild>
-                      <Link to={item.path} className="flex items-center justify-between w-full hover:bg-primary/10 hover:text-primary transition-colors">
+                      <Link to={item.path} onClick={handleClick} className="flex items-center justify-between w-full hover:bg-primary/10 hover:text-primary transition-colors">
                         <div className="flex items-center">
                           {item.icon && <item.icon className="w-4 h-4 mr-2" />}
                           {item.key === 'volunteer_dashboard' ? t('nav.dashboard') : 
@@ -98,7 +112,7 @@ const Navigation = () => {
                            item.key === 'wishlist' ? 'Wishlist' :
                            t(`nav.${item.key}`)}
                         </div>
-                        {item.badge && item.badge > 0 && (
+                        {item.badge && item.badge > 0 && user && (
                           <Badge className={`h-5 w-5 p-0 text-xs ${
                             item.key === 'wishlist' ? 'bg-rose-500 hover:bg-rose-500' : 'bg-orange-500 hover:bg-orange-500'
                           }`}>
@@ -222,20 +236,30 @@ const Navigation = () => {
           <div className="py-4 border-t border-border bg-background/95 backdrop-blur-md">
             <div className="flex flex-col space-y-1">
               {/* Main navigation items */}
-              {mainNavItems.map((item, index) => (
-                <Link 
-                  key={item.key} 
-                  to={item.path} 
-                  onClick={() => setIsOpen(false)}
-                  style={{ animationDelay: `${index * 50}ms` }}
-                  className="animate-slide-in"
-                >
-                  <Button variant="ghost" className="w-full justify-start hover:bg-primary/10 hover:text-primary transition-all duration-200 py-3">
-                    {item.icon && <item.icon className="w-4 h-4 mr-3" />}
-                    <span className="text-sm font-medium">{item.key === 'game' ? 'Game' : t(`nav.${item.key}`)}</span>
-                  </Button>
-                </Link>
-              ))}
+              {mainNavItems.map((item, index) => {
+                const handleClick = (e: React.MouseEvent) => {
+                  if (item.requireAuth && !user) {
+                    e.preventDefault();
+                    navigate('/auth');
+                  }
+                  setIsOpen(false);
+                };
+                
+                return (
+                  <Link 
+                    key={item.key} 
+                    to={item.path} 
+                    onClick={handleClick}
+                    style={{ animationDelay: `${index * 50}ms` }}
+                    className="animate-slide-in"
+                  >
+                    <Button variant="ghost" className="w-full justify-start hover:bg-primary/10 hover:text-primary transition-all duration-200 py-3">
+                      {item.icon && <item.icon className="w-4 h-4 mr-3" />}
+                      <span className="text-sm font-medium">{item.key === 'game' ? 'Game' : t(`nav.${item.key}`)}</span>
+                    </Button>
+                  </Link>
+                );
+              })}
               
               {/* Others section header */}
               <div className="px-4 py-2 mt-2">
@@ -247,16 +271,22 @@ const Navigation = () => {
               
               {/* Others items */}
               {othersItems.map((item, index) => {
-                // Skip items that require authentication if user is not authenticated
-                if (item.requireAuth && !user) return null;
                 // Skip volunteer dashboard if user is not a volunteer
                 if (item.requireRole === 'volunteer' && userRole !== 'volunteer') return null;
+                
+                const handleClick = (e: React.MouseEvent) => {
+                  if (item.requireAuth && !user) {
+                    e.preventDefault();
+                    navigate('/auth');
+                  }
+                  setIsOpen(false);
+                };
                 
                 return (
                   <Link 
                     key={item.key} 
                     to={item.path} 
-                    onClick={() => setIsOpen(false)}
+                    onClick={handleClick}
                     style={{ animationDelay: `${(mainNavItems.length + index) * 50}ms` }}
                     className="animate-slide-in"
                   >
@@ -270,7 +300,7 @@ const Navigation = () => {
                            t(`nav.${item.key}`)}
                         </span>
                       </div>
-                      {item.badge && item.badge > 0 && (
+                      {item.badge && item.badge > 0 && user && (
                         <Badge className={`h-5 w-5 p-0 text-xs ${
                           item.key === 'wishlist' ? 'bg-rose-500 hover:bg-rose-500' : 'bg-orange-500 hover:bg-orange-500'
                         }`}>
