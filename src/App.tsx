@@ -13,8 +13,10 @@ import Marketplace from "./pages/Marketplace";
 import Blog from "./pages/Blog";
 import Contact from "./pages/Contact";
 import Auth from "./pages/Auth";
+import AuthCallback from "./pages/AuthCallback";
 import NotFound from "./pages/NotFound";
 import ARVR from "./pages/ARVR";  // Import AR/VR page component
+import SupabaseConnectionTest from "./components/SupabaseConnectionTest"; // Import test component
 
 const queryClient = new QueryClient();
 
@@ -35,7 +37,9 @@ const App = () => (
           <Route path="/blog" element={<Blog />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="/ARVR" element={<ARVR />} />  {/* AR/VR route added here */}
+          <Route path="/test" element={<SupabaseConnectionTest />} />  {/* Test route */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

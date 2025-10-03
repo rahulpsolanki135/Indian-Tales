@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { User, Session } from '@supabase/supabase-js';
-import { supabase } from '@/integrations/supabase/client';
+import { SupabaseAuth, supabase } from '@/integrations/supabase';
 import { Tables } from '@/integrations/supabase/types';
 
 type UserRole = 'tourist' | 'volunteer';
@@ -52,23 +52,16 @@ export const useAuth = () => {
 
   const fetchUserData = async (userId: string) => {
     try {
-      // Fetch both profile and role data
-      const [profileResponse, roleResponse] = await Promise.all([
-        supabase
-          .from('profiles')
-          .select('*')
-          .eq('user_id', userId)
-          .maybeSingle(),
-        supabase
-          .from('user_roles')
-          .select('role')
-          .eq('user_id', userId)
-          .maybeSingle()
-      ]);
+      // Fetch profile (using id instead of user_id as per our new schema)
+      const profileResponse = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .maybeSingle();
 
-      if (!profileResponse.error && profileResponse.data && 
-          !roleResponse.error && roleResponse.data) {
-        const role = roleResponse.data.role as UserRole;
+      if (!profileResponse.error && profileResponse.data) {
+        // Determine role from bio or set default
+        const role: UserRole = profileResponse.data.bio?.includes('Heritage') ? 'volunteer' : 'tourist';
         setUserRole(role);
         setUserProfile({ ...profileResponse.data, role });
       }
@@ -78,7 +71,7 @@ export const useAuth = () => {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    await SupabaseAuth.signOut();
     setUser(null);
     setSession(null);
     setUserRole(null);

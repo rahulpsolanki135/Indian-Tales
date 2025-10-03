@@ -14,88 +14,328 @@ export type Database = {
   }
   public: {
     Tables: {
+      blog_posts: {
+        Row: {
+          id: string
+          created_at: string
+          updated_at: string
+          title: string
+          slug: string
+          content: string | null
+          excerpt: string | null
+          featured_image: string | null
+          published: boolean
+          view_count: number
+          author_id: string | null
+          tags: string[]
+        }
+        Insert: {
+          id?: string
+          created_at?: string
+          updated_at?: string
+          title: string
+          slug: string
+          content?: string | null
+          excerpt?: string | null
+          featured_image?: string | null
+          published?: boolean
+          view_count?: number
+          author_id?: string | null
+          tags?: string[]
+        }
+        Update: {
+          id?: string
+          created_at?: string
+          updated_at?: string
+          title?: string
+          slug?: string
+          content?: string | null
+          excerpt?: string | null
+          featured_image?: string | null
+          published?: boolean
+          view_count?: number
+          author_id?: string | null
+          tags?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_posts_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      comments: {
+        Row: {
+          id: string
+          created_at: string
+          updated_at: string
+          content: string
+          author_id: string | null
+          post_id: string | null
+          parent_id: string | null
+          approved: boolean
+        }
+        Insert: {
+          id?: string
+          created_at?: string
+          updated_at?: string
+          content: string
+          author_id?: string | null
+          post_id?: string | null
+          parent_id?: string | null
+          approved?: boolean
+        }
+        Update: {
+          id?: string
+          created_at?: string
+          updated_at?: string
+          content?: string
+          author_id?: string | null
+          post_id?: string | null
+          parent_id?: string | null
+          approved?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      festivals: {
+        Row: {
+          id: string
+          created_at: string
+          updated_at: string
+          name: string
+          description: string | null
+          state: string | null
+          region: string | null
+          start_date: string | null
+          end_date: string | null
+          image_url: string | null
+          featured: boolean
+          created_by: string | null
+        }
+        Insert: {
+          id?: string
+          created_at?: string
+          updated_at?: string
+          name: string
+          description?: string | null
+          state?: string | null
+          region?: string | null
+          start_date?: string | null
+          end_date?: string | null
+          image_url?: string | null
+          featured?: boolean
+          created_by?: string | null
+        }
+        Update: {
+          id?: string
+          created_at?: string
+          updated_at?: string
+          name?: string
+          description?: string | null
+          state?: string | null
+          region?: string | null
+          start_date?: string | null
+          end_date?: string | null
+          image_url?: string | null
+          featured?: boolean
+          created_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "festivals_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      heritage_sites: {
+        Row: {
+          id: string
+          created_at: string
+          updated_at: string
+          name: string
+          description: string | null
+          location: string | null
+          state: string | null
+          city: string | null
+          category: string | null
+          image_url: string | null
+          gallery_images: string[]
+          featured: boolean
+          visit_count: number
+          rating: number
+          created_by: string | null
+        }
+        Insert: {
+          id?: string
+          created_at?: string
+          updated_at?: string
+          name: string
+          description?: string | null
+          location?: string | null
+          state?: string | null
+          city?: string | null
+          category?: string | null
+          image_url?: string | null
+          gallery_images?: string[]
+          featured?: boolean
+          visit_count?: number
+          rating?: number
+          created_by?: string | null
+        }
+        Update: {
+          id?: string
+          created_at?: string
+          updated_at?: string
+          name?: string
+          description?: string | null
+          location?: string | null
+          state?: string | null
+          city?: string | null
+          category?: string | null
+          image_url?: string | null
+          gallery_images?: string[]
+          featured?: boolean
+          visit_count?: number
+          rating?: number
+          created_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "heritage_sites_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      likes: {
+        Row: {
+          id: string
+          created_at: string
+          user_id: string | null
+          post_id: string | null
+          heritage_site_id: string | null
+        }
+        Insert: {
+          id?: string
+          created_at?: string
+          user_id?: string | null
+          post_id?: string | null
+          heritage_site_id?: string | null
+        }
+        Update: {
+          id?: string
+          created_at?: string
+          user_id?: string | null
+          post_id?: string | null
+          heritage_site_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "likes_heritage_site_id_fkey"
+            columns: ["heritage_site_id"]
+            isOneToOne: false
+            referencedRelation: "heritage_sites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "likes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "likes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       profiles: {
         Row: {
-          avatar_url: string | null
+          id: string
           created_at: string
-          experience_level: string | null
+          updated_at: string
           full_name: string | null
-          id: string
-          interests: string[] | null
+          avatar_url: string | null
+          email: string | null
           location: string | null
-          specialization: string | null
-          updated_at: string
-          user_id: string
+          interests: string[]
+          bio: string | null
         }
         Insert: {
-          avatar_url?: string | null
-          created_at?: string
-          experience_level?: string | null
-          full_name?: string | null
-          id?: string
-          interests?: string[] | null
-          location?: string | null
-          specialization?: string | null
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          avatar_url?: string | null
-          created_at?: string
-          experience_level?: string | null
-          full_name?: string | null
-          id?: string
-          interests?: string[] | null
-          location?: string | null
-          specialization?: string | null
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      user_roles: {
-        Row: {
-          created_at: string
           id: string
-          role: Database["public"]["Enums"]["app_role"]
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
           created_at?: string
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
           updated_at?: string
-          user_id: string
+          full_name?: string | null
+          avatar_url?: string | null
+          email?: string | null
+          location?: string | null
+          interests?: string[]
+          bio?: string | null
         }
         Update: {
-          created_at?: string
           id?: string
-          role?: Database["public"]["Enums"]["app_role"]
+          created_at?: string
           updated_at?: string
-          user_id?: string
+          full_name?: string | null
+          avatar_url?: string | null
+          email?: string | null
+          location?: string | null
+          interests?: string[]
+          bio?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          }
+        ]
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      get_user_role: {
-        Args: { _user_id: string }
-        Returns: Database["public"]["Enums"]["app_role"]
-      }
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
+      [_ in never]: never
     }
     Enums: {
-      app_role: "tourist" | "volunteer"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -222,8 +462,6 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {
-      app_role: ["tourist", "volunteer"],
-    },
+    Enums: {},
   },
 } as const
