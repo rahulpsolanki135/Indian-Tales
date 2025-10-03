@@ -4,11 +4,15 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { MapPin, Search, Heart, Share2, Calendar, Star, Users, Award, Info, Eye } from "lucide-react";
+import { MapPin, Search, Heart, Share2, Calendar, Star, Users, Award, Info, Eye, Trophy, Compass, Gift, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
+import { QuestService } from "@/services/questService";
+import { CollectionService } from "@/services/collectionService";
+import { CharacterService } from "@/services/characterService";
+import { Quest, HeritageStamp } from "@/types/game";
 
 interface HeritageSite {
   name: string;
@@ -123,13 +127,40 @@ const Heritage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  // Game state
+  const [availableQuests, setAvailableQuests] = useState<Quest[]>([]);
+  const [userLevel, setUserLevel] = useState(1);
+  const [collectedStamps, setCollectedStamps] = useState<HeritageStamp[]>([]);
+  const [showQuestDialog, setShowQuestDialog] = useState(false);
+  const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
+  const userId = "current-user"; // In real app, get from auth
+
   // Load favorites from localStorage
   useEffect(() => {
     const savedFavorites = localStorage.getItem("heritage-favorites");
     if (savedFavorites) {
       setFavorites(JSON.parse(savedFavorites));
     }
+    
+    // Load game data
+    loadGameData();
   }, []);
+
+  const loadGameData = async () => {
+    try {
+      const [quests, profile, collection] = await Promise.all([
+        QuestService.getAvailableQuests(userId),
+        CharacterService.getCharacterProfile(userId),
+        CollectionService.getUserCollection(userId)
+      ]);
+      
+      setAvailableQuests(quests.filter(q => q.type === 'discovery' || q.type === 'state_explorer'));
+      setUserLevel(profile.level);
+      setCollectedStamps(collection.heritageStamps);
+    } catch (error) {
+      console.error('Failed to load game data:', error);
+    }
+  };
 
   // Save favorites to localStorage
   const toggleFavorite = (siteName: string) => {
@@ -144,6 +175,103 @@ const Heritage = () => {
       title: favorites.includes(siteName) ? "Removed from favorites" : "Added to favorites",
       description: `${siteName} ${favorites.includes(siteName) ? "removed from" : "added to"} your favorites`,
     });
+  };
+
+  // Game functions
+  const collectHeritageStamp = async (site: HeritageSite) => {
+    try {
+      const isCollected = await CollectionService.addHeritageStamp(userId, {
+        siteName: site.name,
+        siteType: site.type,
+        state: site.location.split(',')[1]?.trim() || site.location,
+        image: site.image,
+        rarity: 'common',
+        description: site.significance || `Historic site in ${site.location}`
+      });
+
+      if (isCollected) {
+        await loadGameData(); // Refresh game data
+        toast({
+          title: "Heritage Stamp Collected! 🏛️",
+          description: `You've collected the ${site.name} heritage stamp! +50 XP earned.`,
+        });
+
+        // Award XP for collecting stamp
+        await CharacterService.awardXP(userId, 50, 'architecture');
+      } else {
+        toast({
+          title: "Already Collected",
+          description: `You already have the ${site.name} heritage stamp in your collection.`,
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Collection Failed",
+        description: "Failed to collect heritage stamp. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const startDiscoveryQuest = async (site: HeritageSite) => {
+    try {
+      // Find relevant quest for this site
+      const siteQuest = availableQuests.find(q => 
+        q.title.toLowerCase().includes(site.name.toLowerCase()) ||
+        q.description.toLowerCase().includes(site.name.toLowerCase()) ||
+        q.location?.toLowerCase().includes(site.location.toLowerCase())
+      ) || availableQuests.find(q => q.type === 'discovery');
+
+      if (siteQuest) {
+        const started = await QuestService.startQuest(userId, siteQuest.id);
+        if (started) {
+          setActiveQuest(siteQuest);
+          setShowQuestDialog(true);
+          toast({
+            title: "Quest Started! 🗺️",
+            description: `You've started the "${siteQuest.title}" quest!`,
+          });
+        }
+      } else {
+        toast({
+          title: "No Quests Available",
+          description: "Complete other quests to unlock more heritage discoveries!",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Quest Failed",
+        description: "Failed to start quest. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const visitSite = async (site: HeritageSite) => {
+    // Award XP for visiting
+    await CharacterService.awardXP(userId, 25, 'architecture');
+    
+    // Check for quest progress
+    const activeQuests = await QuestService.getActiveQuests(userId);
+    for (const quest of activeQuests) {
+      if (quest.requirements && quest.requirements.some(req => 
+        req.includes('visit') && (req.includes(site.name) || req.includes(site.location))
+      )) {
+        await QuestService.updateQuestProgress(userId, quest.id, quest.progress + 25);
+      }
+    }
+
+    toast({
+      title: "Site Visited! 🎯",
+      description: `You've explored ${site.name}! +25 XP earned.`,
+    });
+
+    // Open site details
+    setSelectedSite(site);
+  };
+
+  const isStampCollected = (siteName: string) => {
+    return collectedStamps.some(stamp => stamp.siteName === siteName);
   };
 
   // Filter sites based on search and filters
@@ -186,15 +314,36 @@ const Heritage = () => {
         <div className="container mx-auto">
           {/* Header Section */}
           <div className="text-center mb-12 animate-fade-in">
-            <div className="inline-flex items-center gap-2 bg-accent/10 text-accent px-4 py-2 rounded-full mb-4">
-              <Award className="w-5 h-5" />
-              <span className="font-semibold">Heritage Sites</span>
+            <div className="flex flex-wrap items-center justify-center gap-4 mb-4">
+              <div className="inline-flex items-center gap-2 bg-accent/10 text-accent px-4 py-2 rounded-full">
+                <Award className="w-5 h-5" />
+                <span className="font-semibold">Heritage Sites</span>
+              </div>
+              
+              {/* Game Progress Indicators */}
+              <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-4 py-2 rounded-full">
+                <Trophy className="w-5 h-5" />
+                <span className="font-semibold">Level {userLevel}</span>
+              </div>
+              
+              <div className="inline-flex items-center gap-2 bg-green-50 text-green-700 px-4 py-2 rounded-full">
+                <Gift className="w-5 h-5" />
+                <span className="font-semibold">{collectedStamps.length} Stamps</span>
+              </div>
+              
+              {availableQuests.length > 0 && (
+                <div className="inline-flex items-center gap-2 bg-purple-50 text-purple-700 px-4 py-2 rounded-full">
+                  <Compass className="w-5 h-5" />
+                  <span className="font-semibold">{availableQuests.length} Quests</span>
+                </div>
+              )}
             </div>
+            
             <h1 className="text-4xl md:text-5xl font-bold mb-6">
               Explore India's Magnificent Heritage
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              Discover ancient temples, grand forts, and architectural marvels that tell the story of India's glorious past
+              Discover ancient temples, grand forts, and architectural marvels. Collect heritage stamps, complete discovery quests, and unlock cultural achievements!
             </p>
             
             {favorites.length > 0 && (
@@ -319,21 +468,61 @@ const Heritage = () => {
                     {site.description ?? "Detailed description coming soon."}
                   </p>
                   
-                  <div className="flex gap-2">
-                    <Button 
-                      className="flex-1 hero-gradient text-white"
-                      onClick={() => setSelectedSite(site)}
-                    >
-                      <Info className="w-4 h-4 mr-2" />
-                      Details
-                    </Button>
-                    <Button
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => startVirtualTour(site.name)}
-                    >
-                      <Eye className="w-4 h-4" />
-                    </Button>
+                  {/* Game Progress Indicators */}
+                  <div className="flex items-center gap-3 mb-4">
+                    {isStampCollected(site.name) && (
+                      <div className="flex items-center gap-1 text-green-600 text-xs">
+                        <Trophy className="w-3 h-3 fill-current" />
+                        <span>Stamp Collected</span>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-1 text-blue-600 text-xs">
+                      <Sparkles className="w-3 h-3" />
+                      <span>+50 XP</span>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    {/* Primary action buttons */}
+                    <div className="flex gap-2">
+                      <Button 
+                        className="flex-1 hero-gradient text-white"
+                        onClick={() => visitSite(site)}
+                      >
+                        <Eye className="w-4 h-4 mr-2" />
+                        Visit Site
+                      </Button>
+                      <Button
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => setSelectedSite(site)}
+                      >
+                        <Info className="w-4 h-4" />
+                      </Button>
+                    </div>
+
+                    {/* Game action buttons */}
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex-1 text-xs"
+                        onClick={() => collectHeritageStamp(site)}
+                        disabled={isStampCollected(site.name)}
+                      >
+                        <Gift className="w-3 h-3 mr-1" />
+                        {isStampCollected(site.name) ? 'Collected' : 'Collect Stamp'}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex-1 text-xs"
+                        onClick={() => startDiscoveryQuest(site)}
+                      >
+                        <Compass className="w-3 h-3 mr-1" />
+                        Start Quest
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -469,6 +658,70 @@ const Heritage = () => {
                   <Button variant="outline" onClick={() => shareSite(selectedSite)}>
                     <Share2 className="w-4 h-4 mr-2" />
                     Share
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Quest Dialog */}
+      <Dialog open={showQuestDialog} onOpenChange={setShowQuestDialog}>
+        <DialogContent className="max-w-md">
+          {activeQuest && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <Compass className="w-5 h-5 text-blue-600" />
+                  Quest Started!
+                </DialogTitle>
+              </DialogHeader>
+              
+              <div className="space-y-4">
+                <div>
+                  <h3 className="font-semibold text-lg">{activeQuest.title}</h3>
+                  <p className="text-muted-foreground">{activeQuest.description}</p>
+                </div>
+
+                <div className="bg-blue-50 p-4 rounded-lg">
+                  <h4 className="font-semibold text-sm mb-2">Quest Objectives:</h4>
+                  <ul className="space-y-1 text-sm">
+                    {activeQuest.requirements && activeQuest.requirements.map((req, index) => (
+                      <li key={index} className="flex items-center gap-2">
+                        <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
+                        <span>{req}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="flex items-center gap-2 text-green-700 bg-green-50 p-3 rounded-lg">
+                  <Sparkles className="w-4 h-4" />
+                  <span className="font-semibold">
+                    Rewards: {activeQuest.rewards.find(r => r.type === 'xp')?.value || 100} XP
+                  </span>
+                  {activeQuest.rewards.filter(r => r.type !== 'xp').length > 0 && (
+                    <span> + {activeQuest.rewards.filter(r => r.type !== 'xp').length} items</span>
+                  )}
+                </div>
+
+                <div className="flex gap-2">
+                  <Button 
+                    onClick={() => {
+                      setShowQuestDialog(false);
+                      navigate('/game');
+                    }}
+                    className="flex-1"
+                  >
+                    <Trophy className="w-4 h-4 mr-2" />
+                    View Progress
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setShowQuestDialog(false)}
+                  >
+                    Continue
                   </Button>
                 </div>
               </div>

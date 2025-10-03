@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,6 +8,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { QuestService } from "@/services/questService";
+import { CollectionService } from "@/services/collectionService";
+import { CharacterService } from "@/services/characterService";
+import { Quest, Artifact } from "@/types/game";
+import { useNavigate } from "react-router-dom";
 import { 
   MapPin, 
   Users, 
@@ -22,7 +27,12 @@ import {
   ExternalLink,
   BookmarkPlus,
   Filter,
-  Info
+  Info,
+  Trophy,
+  Sparkles,
+  Gift,
+  Crown,
+  Map
 } from "lucide-react";
 
 // Custom CSS animations
@@ -963,6 +973,44 @@ const States = () => {
   const [selectedState, setSelectedState] = useState<EnhancedStateInfo | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
+  const navigate = useNavigate();
+
+  // Game state
+  const [availableQuests, setAvailableQuests] = useState<Quest[]>([]);
+  const [userLevel, setUserLevel] = useState(1);
+  const [collectedArtifacts, setCollectedArtifacts] = useState<Artifact[]>([]);
+  const [unlockedAvatars, setUnlockedAvatars] = useState<string[]>([]);
+  const [showQuestDialog, setShowQuestDialog] = useState(false);
+  const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
+  const [exploredStates, setExploredStates] = useState<string[]>([]);
+  const userId = "current-user"; // In real app, get from auth
+
+  useEffect(() => {
+    loadGameData();
+  }, []);
+
+  const loadGameData = async () => {
+    try {
+      const [quests, profile, collection] = await Promise.all([
+        QuestService.getAvailableQuests(userId),
+        CharacterService.getCharacterProfile(userId),
+        CollectionService.getUserCollection(userId)
+      ]);
+      
+      setAvailableQuests(quests.filter(q => q.type === 'state_explorer'));
+      setUserLevel(profile.level);
+      setCollectedArtifacts(collection.artifacts);
+      setUnlockedAvatars(profile.equippedItems.map(item => item.region));
+      
+      // Mock explored states from localStorage
+      const explored = localStorage.getItem('explored-states');
+      if (explored) {
+        setExploredStates(JSON.parse(explored));
+      }
+    } catch (error) {
+      console.error('Failed to load game data:', error);
+    }
+  };
 
   // Enhance state data with zone and type information
   const enhancedStates: EnhancedStateInfo[] = useMemo(() => {
@@ -1015,6 +1063,156 @@ const States = () => {
     );
   };
 
+  // Game functions
+  const exploreState = async (state: EnhancedStateInfo) => {
+    // Award XP for exploration
+    await CharacterService.awardXP(userId, 60, 'languages');
+    
+    // Mark state as explored
+    const newExploredStates = [...exploredStates, state.name];
+    setExploredStates(newExploredStates);
+    localStorage.setItem('explored-states', JSON.stringify(newExploredStates));
+    
+    // Check for quest progress
+    const activeQuests = await QuestService.getActiveQuests(userId);
+    for (const quest of activeQuests) {
+      if (quest.requirements && quest.requirements.some(req => 
+        req.includes('explore') && req.includes(state.name)
+      )) {
+        await QuestService.updateQuestProgress(userId, quest.id, quest.progress + 40);
+      }
+    }
+
+    toast({
+      title: "State Explored! 🗺️",
+      description: `You've explored ${state.name}! +60 XP earned.`,
+    });
+
+    // Open state details
+    setSelectedState(state);
+    setIsDialogOpen(true);
+  };
+
+  const unlockRegionalAvatar = async (state: EnhancedStateInfo) => {
+    try {
+      const isUnlocked = !unlockedAvatars.includes(state.name);
+      
+      if (isUnlocked && userLevel >= 5) {
+        // Mock avatar unlock - in real app, update character service
+        setUnlockedAvatars(prev => [...prev, state.name]);
+        
+        await CharacterService.awardXP(userId, 100, 'arts');
+        
+        toast({
+          title: "Regional Avatar Unlocked! 👑",
+          description: `You've unlocked the ${state.name} regional avatar! +100 XP earned.`,
+        });
+      } else if (!isUnlocked) {
+        toast({
+          title: "Avatar Already Unlocked",
+          description: `You already have the ${state.name} regional avatar.`,
+        });
+      } else {
+        toast({
+          title: "Avatar Locked",
+          description: `Reach level 5 to unlock the ${state.name} regional avatar.`,
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Avatar Unlock Failed",
+        description: "Failed to unlock regional avatar. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const collectStateArtifact = async (state: EnhancedStateInfo) => {
+    try {
+      // Mock artifact from state monuments
+      const artifact = state.monuments[0];
+      if (!artifact) return;
+
+      const isCollected = await CollectionService.addArtifact(userId, {
+        name: artifact,
+        period: "Historical",
+        origin: state.name,
+        description: `Historic artifact from ${state.name}`,
+        image: state.image || "/api/placeholder/300/200",
+        rarity: 'common' as const
+      });
+
+      if (isCollected) {
+        await loadGameData(); // Refresh game data
+        toast({
+          title: "Artifact Collected! 🏺",
+          description: `You've collected a ${artifact} artifact from ${state.name}! +80 XP earned.`,
+        });
+
+        // Award XP for collecting artifact
+        await CharacterService.awardXP(userId, 80, 'architecture');
+      } else {
+        toast({
+          title: "Artifact Already Collected",
+          description: `You already have this artifact from ${state.name}.`,
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Collection Failed",
+        description: "Failed to collect state artifact. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const startStateQuest = async (state: EnhancedStateInfo) => {
+    try {
+      // Find relevant quest for this state
+      const stateQuest = availableQuests.find(q => 
+        q.title.toLowerCase().includes(state.name.toLowerCase()) ||
+        q.description.toLowerCase().includes(state.name.toLowerCase()) ||
+        q.location?.toLowerCase().includes(state.name.toLowerCase())
+      ) || availableQuests.find(q => q.type === 'state_explorer');
+
+      if (stateQuest) {
+        const started = await QuestService.startQuest(userId, stateQuest.id);
+        if (started) {
+          setActiveQuest(stateQuest);
+          setShowQuestDialog(true);
+          toast({
+            title: "State Explorer Quest Started! 🗺️",
+            description: `You've started the "${stateQuest.title}" quest!`,
+          });
+        }
+      } else {
+        toast({
+          title: "No State Quests Available",
+          description: "Complete other quests to unlock more state explorer adventures!",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Quest Failed",
+        description: "Failed to start state quest. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const isStateExplored = (stateName: string) => {
+    return exploredStates.includes(stateName);
+  };
+
+  const hasRegionalAvatar = (stateName: string) => {
+    return unlockedAvatars.includes(stateName);
+  };
+
+  const hasStateArtifact = (stateName: string) => {
+    return collectedArtifacts.some(artifact => artifact.origin === stateName);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-background/95 to-muted/20 relative overflow-hidden">
       {/* Animated Background Elements */}
@@ -1038,10 +1236,40 @@ const States = () => {
             Discover India's
             <span className="text-transparent bg-gradient-to-r from-primary via-orange-500 to-green-600 bg-clip-text block animate-gradient-x">States & UTs</span>
           </h1>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8 animate-fade-in-up delay-200 leading-relaxed">
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-6 animate-fade-in-up delay-200 leading-relaxed">
             Explore <span className="text-primary font-semibold">28 vibrant states</span> and <span className="text-orange-500 font-semibold">8 unique union territories</span>. Each region tells its own story through 
             rich heritage, diverse cultures, iconic monuments, and timeless traditions that span millennia.
           </p>
+
+          {/* Game Progress Indicators */}
+          <div className="flex flex-wrap items-center justify-center gap-4 mb-8 animate-fade-in-up delay-300">
+            <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-4 py-2 rounded-full border border-blue-200">
+              <Trophy className="w-4 h-4" />
+              <span className="font-semibold">Level {userLevel}</span>
+            </div>
+            
+            <div className="inline-flex items-center gap-2 bg-green-50 text-green-700 px-4 py-2 rounded-full border border-green-200">
+              <Map className="w-4 h-4" />
+              <span className="font-semibold">{exploredStates.length} States Explored</span>
+            </div>
+            
+            <div className="inline-flex items-center gap-2 bg-purple-50 text-purple-700 px-4 py-2 rounded-full border border-purple-200">
+              <Crown className="w-4 h-4" />
+              <span className="font-semibold">{unlockedAvatars.length} Avatars</span>
+            </div>
+            
+            <div className="inline-flex items-center gap-2 bg-orange-50 text-orange-700 px-4 py-2 rounded-full border border-orange-200">
+              <Gift className="w-4 h-4" />
+              <span className="font-semibold">{collectedArtifacts.length} Artifacts</span>
+            </div>
+            
+            {availableQuests.length > 0 && (
+              <div className="inline-flex items-center gap-2 bg-red-50 text-red-700 px-4 py-2 rounded-full border border-red-200">
+                <Compass className="w-4 h-4" />
+                <span className="font-semibold">{availableQuests.length} Explorer Quests</span>
+              </div>
+            )}
+          </div>
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12 animate-fade-in-up delay-300">
             <Button 
               size="lg" 
@@ -1250,26 +1478,88 @@ const States = () => {
                       )}
                     </div>
                     
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground group-hover:text-green-600 transition-colors duration-300">
-                        <Globe className="w-3 h-3 group-hover:animate-spin transition-all duration-300" />
-                        {item.languages.slice(0, 2).join(", ")}
-                      </div>
+                    {/* Game Progress Indicators */}
+                    <div className="flex items-center gap-3 text-xs mb-3">
+                      {isStateExplored(item.name) && (
+                        <div className="flex items-center gap-1 text-green-600">
+                          <Map className="w-3 h-3 fill-current" />
+                          <span>Explored</span>
+                        </div>
+                      )}
+                      {hasRegionalAvatar(item.name) && (
+                        <div className="flex items-center gap-1 text-purple-600">
+                          <Crown className="w-3 h-3 fill-current" />
+                          <span>Avatar</span>
+                        </div>
+                      )}
+                      {hasStateArtifact(item.name) && (
+                        <div className="flex items-center gap-1 text-orange-600">
+                          <Trophy className="w-3 h-3 fill-current" />
+                          <span>Artifact</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      {/* Primary explore button */}
                       <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        className="opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-primary/10 hover:text-primary transform hover:scale-110 group/btn"
+                        className="w-full hero-gradient text-white text-sm"
                         onClick={(e) => {
                           e.stopPropagation();
-                          toast({
-                            title: "Exploring " + item.name,
-                            description: "Opening detailed view with heritage information.",
-                          });
+                          exploreState(item);
                         }}
                       >
-                        <Eye className="w-4 h-4 mr-1 group-hover/btn:animate-pulse" />
-                        Explore
+                        <Map className="w-3 h-3 mr-2" />
+                        {isStateExplored(item.name) ? 'Re-explore' : 'Explore State'}
                       </Button>
+
+                      {/* Game action buttons */}
+                      <div className="flex gap-1">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="flex-1 text-xs"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            collectStateArtifact(item);
+                          }}
+                          disabled={hasStateArtifact(item.name)}
+                        >
+                          <Gift className="w-3 h-3 mr-1" />
+                          {hasStateArtifact(item.name) ? 'Found' : 'Artifact'}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="flex-1 text-xs"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            unlockRegionalAvatar(item);
+                          }}
+                          disabled={hasRegionalAvatar(item.name) || userLevel < 5}
+                        >
+                          <Crown className="w-3 h-3 mr-1" />
+                          {hasRegionalAvatar(item.name) ? 'Unlocked' : 'Avatar'}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="flex-1 text-xs"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            startStateQuest(item);
+                          }}
+                        >
+                          <Compass className="w-3 h-3 mr-1" />
+                          Quest
+                        </Button>
+                      </div>
+
+                      {/* XP indicator */}
+                      <div className="flex items-center justify-center gap-2 text-xs text-blue-600">
+                        <Sparkles className="w-3 h-3" />
+                        <span>+60 XP</span>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
@@ -1416,6 +1706,70 @@ const States = () => {
                 </Card>
               </div>
             </ScrollArea>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Quest Dialog */}
+      <Dialog open={showQuestDialog} onOpenChange={setShowQuestDialog}>
+        <DialogContent className="max-w-md">
+          {activeQuest && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <Map className="w-5 h-5 text-green-600" />
+                  State Explorer Quest Started!
+                </DialogTitle>
+              </DialogHeader>
+              
+              <div className="space-y-4">
+                <div>
+                  <h3 className="font-semibold text-lg">{activeQuest.title}</h3>
+                  <p className="text-muted-foreground">{activeQuest.description}</p>
+                </div>
+
+                <div className="bg-green-50 p-4 rounded-lg">
+                  <h4 className="font-semibold text-sm mb-2">Quest Objectives:</h4>
+                  <ul className="space-y-1 text-sm">
+                    {activeQuest.requirements && activeQuest.requirements.map((req, index) => (
+                      <li key={index} className="flex items-center gap-2">
+                        <div className="w-2 h-2 bg-green-600 rounded-full"></div>
+                        <span>{req}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="flex items-center gap-2 text-green-700 bg-green-50 p-3 rounded-lg">
+                  <Sparkles className="w-4 h-4" />
+                  <span className="font-semibold">
+                    Rewards: {activeQuest.rewards.find(r => r.type === 'xp')?.value || 200} XP
+                  </span>
+                  {activeQuest.rewards.filter(r => r.type !== 'xp').length > 0 && (
+                    <span> + Regional Avatar</span>
+                  )}
+                </div>
+
+                <div className="flex gap-2">
+                  <Button 
+                    onClick={() => {
+                      setShowQuestDialog(false);
+                      navigate('/game');
+                    }}
+                    className="flex-1"
+                  >
+                    <Trophy className="w-4 h-4 mr-2" />
+                    View Progress
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setShowQuestDialog(false)}
+                  >
+                    Continue
+                  </Button>
+                </div>
+              </div>
+            </>
           )}
         </DialogContent>
       </Dialog>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,6 +8,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { QuestService } from "@/services/questService";
+import { CollectionService } from "@/services/collectionService";
+import { CharacterService } from "@/services/characterService";
+import { Quest, FestivalBadge } from "@/types/game";
+import { useNavigate } from "react-router-dom";
 import { 
   Calendar, 
   MapPin, 
@@ -724,11 +729,40 @@ const festivals: Festival[] = [
 
 const Festivals = () => {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [selectedFestival, setSelectedFestival] = useState<Festival | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMonth, setSelectedMonth] = useState("All");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [favorites, setFavorites] = useState<string[]>([]);
+
+  // Game state
+  const [availableQuests, setAvailableQuests] = useState<Quest[]>([]);
+  const [userLevel, setUserLevel] = useState(1);
+  const [collectedBadges, setCollectedBadges] = useState<FestivalBadge[]>([]);
+  const [showQuestDialog, setShowQuestDialog] = useState(false);
+  const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
+  const userId = "current-user"; // In real app, get from auth
+
+  useEffect(() => {
+    loadGameData();
+  }, []);
+
+  const loadGameData = async () => {
+    try {
+      const [quests, profile, collection] = await Promise.all([
+        QuestService.getAvailableQuests(userId),
+        CharacterService.getCharacterProfile(userId),
+        CollectionService.getUserCollection(userId)
+      ]);
+      
+      setAvailableQuests(quests.filter(q => q.type === 'festival'));
+      setUserLevel(profile.level);
+      setCollectedBadges(collection.festivalBadges);
+    } catch (error) {
+      console.error('Failed to load game data:', error);
+    }
+  };
 
   const toggleFavorite = (festivalName: string) => {
     setFavorites(prev => 
@@ -750,6 +784,102 @@ const Festivals = () => {
         `Check out ${festival.name} festival! ${festival.description} - ${window.location.href}`
       );
     }
+  };
+
+  // Game functions
+  const collectFestivalBadge = async (festival: Festival) => {
+    try {
+      const currentYear = new Date().getFullYear();
+      const isCollected = await CollectionService.addFestivalBadge(userId, {
+        festivalName: festival.name,
+        year: currentYear,
+        region: festival.regions?.[0] || "India",
+        badgeIcon: "🎉",
+        requirements: `Participate in ${festival.name} celebration`
+      });
+
+      if (isCollected) {
+        await loadGameData(); // Refresh game data
+        toast({
+          title: "Festival Badge Earned! 🎉",
+          description: `You've earned the ${festival.name} badge! +75 XP gained.`,
+        });
+
+        // Award XP for collecting badge
+        await CharacterService.awardXP(userId, 75, 'arts');
+      } else {
+        toast({
+          title: "Badge Already Earned",
+          description: `You already have the ${festival.name} badge in your collection.`,
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Collection Failed",
+        description: "Failed to collect festival badge. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const startFestivalQuest = async (festival: Festival) => {
+    try {
+      // Find relevant quest for this festival
+      const festivalQuest = availableQuests.find(q => 
+        q.title.toLowerCase().includes(festival.name.toLowerCase()) ||
+        q.description.toLowerCase().includes(festival.name.toLowerCase())
+      ) || availableQuests.find(q => q.type === 'festival');
+
+      if (festivalQuest) {
+        const started = await QuestService.startQuest(userId, festivalQuest.id);
+        if (started) {
+          setActiveQuest(festivalQuest);
+          setShowQuestDialog(true);
+          toast({
+            title: "Festival Quest Started! 🎊",
+            description: `You've started the "${festivalQuest.title}" quest!`,
+          });
+        }
+      } else {
+        toast({
+          title: "No Festival Quests Available",
+          description: "Complete other quests to unlock more festival celebrations!",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Quest Failed",
+        description: "Failed to start festival quest. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const participateInFestival = async (festival: Festival) => {
+    // Award XP for participation
+    await CharacterService.awardXP(userId, 40, 'arts');
+    
+    // Check for quest progress
+    const activeQuests = await QuestService.getActiveQuests(userId);
+    for (const quest of activeQuests) {
+      if (quest.requirements && quest.requirements.some(req => 
+        req.includes('festival') && req.includes(festival.name)
+      )) {
+        await QuestService.updateQuestProgress(userId, quest.id, quest.progress + 30);
+      }
+    }
+
+    toast({
+      title: "Festival Participation! 🎉",
+      description: `You've joined the ${festival.name} celebration! +40 XP earned.`,
+    });
+
+    // Open festival details
+    setSelectedFestival(festival);
+  };
+
+  const isBadgeCollected = (festivalName: string) => {
+    return collectedBadges.some(badge => badge.festivalName === festivalName);
   };
   
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
@@ -858,10 +988,30 @@ const Festivals = () => {
             Celebrate India's
             <span className="text-transparent bg-gradient-to-r from-primary via-orange-500 to-green-600 bg-clip-text block animate-gradient-x">Vibrant Festivals</span>
           </h1>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8 animate-fade-in-up delay-200 leading-relaxed">
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-6 animate-fade-in-up delay-200 leading-relaxed">
             Experience the <span className="text-primary font-semibold">colors, traditions, and joy</span> of India's diverse cultural celebrations. From 
             <span className="text-orange-500 font-semibold"> harvest festivals</span> to <span className="text-green-600 font-semibold">religious celebrations</span>, discover the rich tapestry of Indian heritage throughout the year.
           </p>
+
+          {/* Game Progress Indicators */}
+          <div className="flex flex-wrap items-center justify-center gap-4 mb-8 animate-fade-in-up delay-300">
+            <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-4 py-2 rounded-full border border-blue-200">
+              <Sparkles className="w-4 h-4" />
+              <span className="font-semibold">Level {userLevel}</span>
+            </div>
+            
+            <div className="inline-flex items-center gap-2 bg-purple-50 text-purple-700 px-4 py-2 rounded-full border border-purple-200">
+              <PartyPopper className="w-4 h-4" />
+              <span className="font-semibold">{collectedBadges.length} Badges</span>
+            </div>
+            
+            {availableQuests.length > 0 && (
+              <div className="inline-flex items-center gap-2 bg-green-50 text-green-700 px-4 py-2 rounded-full border border-green-200">
+                <Compass className="w-4 h-4" />
+                <span className="font-semibold">{availableQuests.length} Festival Quests</span>
+              </div>
+            )}
+          </div>
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12 animate-fade-in-up delay-300">
             <Button 
               size="lg" 
@@ -1388,13 +1538,69 @@ const Festivals = () => {
                         </p>
                       </div>
                       
+                      {/* Game Progress Indicators */}
+                      <div className="flex items-center gap-3 text-xs">
+                        {isBadgeCollected(festival.name) && (
+                          <div className="flex items-center gap-1 text-green-600">
+                            <PartyPopper className="w-3 h-3 fill-current" />
+                            <span>Badge Earned</span>
+                          </div>
+                        )}
+                        <div className="flex items-center gap-1 text-blue-600">
+                          <Sparkles className="w-3 h-3" />
+                          <span>+75 XP</span>
+                        </div>
+                      </div>
+
+                      {/* Game Action Buttons */}
+                      <div className="space-y-2 pt-2">
+                        <Button
+                          className="w-full hero-gradient text-white text-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            participateInFestival(festival);
+                          }}
+                        >
+                          <PartyPopper className="w-3 h-3 mr-2" />
+                          Join Celebration
+                        </Button>
+                        
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="flex-1 text-xs"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              collectFestivalBadge(festival);
+                            }}
+                            disabled={isBadgeCollected(festival.name)}
+                          >
+                            <Gift className="w-3 h-3 mr-1" />
+                            {isBadgeCollected(festival.name) ? 'Earned' : 'Earn Badge'}
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="flex-1 text-xs"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              startFestivalQuest(festival);
+                            }}
+                          >
+                            <Compass className="w-3 h-3 mr-1" />
+                            Start Quest
+                          </Button>
+                        </div>
+                      </div>
+
                       <div className="flex items-center justify-between pt-2 border-t border-primary/10">
                         <div className="flex items-center text-primary text-xs font-medium">
                           <Sparkles className="w-3 h-3 mr-1" />
                           {festival.traditions?.length || 0} Traditions
                         </div>
                         <div className="flex items-center text-muted-foreground hover:text-primary transition-colors cursor-pointer group-hover:animate-pulse">
-                          <span className="text-xs mr-1">Explore</span>
+                          <span className="text-xs mr-1">Details</span>
                           <ArrowRight className="w-3 h-3 transform group-hover:translate-x-1 transition-transform duration-300" />
                         </div>
                       </div>
@@ -1589,6 +1795,70 @@ const Festivals = () => {
           </DialogContent>
         </Dialog>
       )}
+
+      {/* Quest Dialog */}
+      <Dialog open={showQuestDialog} onOpenChange={setShowQuestDialog}>
+        <DialogContent className="max-w-md">
+          {activeQuest && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <PartyPopper className="w-5 h-5 text-purple-600" />
+                  Festival Quest Started!
+                </DialogTitle>
+              </DialogHeader>
+              
+              <div className="space-y-4">
+                <div>
+                  <h3 className="font-semibold text-lg">{activeQuest.title}</h3>
+                  <p className="text-muted-foreground">{activeQuest.description}</p>
+                </div>
+
+                <div className="bg-purple-50 p-4 rounded-lg">
+                  <h4 className="font-semibold text-sm mb-2">Quest Objectives:</h4>
+                  <ul className="space-y-1 text-sm">
+                    {activeQuest.requirements && activeQuest.requirements.map((req, index) => (
+                      <li key={index} className="flex items-center gap-2">
+                        <div className="w-2 h-2 bg-purple-600 rounded-full"></div>
+                        <span>{req}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="flex items-center gap-2 text-green-700 bg-green-50 p-3 rounded-lg">
+                  <Sparkles className="w-4 h-4" />
+                  <span className="font-semibold">
+                    Rewards: {activeQuest.rewards.find(r => r.type === 'xp')?.value || 150} XP
+                  </span>
+                  {activeQuest.rewards.filter(r => r.type !== 'xp').length > 0 && (
+                    <span> + Festival Badge</span>
+                  )}
+                </div>
+
+                <div className="flex gap-2">
+                  <Button 
+                    onClick={() => {
+                      setShowQuestDialog(false);
+                      navigate('/game');
+                    }}
+                    className="flex-1"
+                  >
+                    <Compass className="w-4 h-4 mr-2" />
+                    View Progress
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setShowQuestDialog(false)}
+                  >
+                    Continue
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       <Footer />
     </div>

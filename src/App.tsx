@@ -20,6 +20,7 @@ import VolunteerDashboard from "./pages/VolunteerDashboard"; // Import Volunteer
 import AboutMe from "./pages/AboutMe"; // Import About Me page
 import SupabaseConnectionTest from "./components/SupabaseConnectionTest"; // Import test component
 import Map from "./pages/Map"; // Import Map page
+import GameHub from "./components/GameHub"; // Import Game Hub
 
 const queryClient = new QueryClient();
 
@@ -45,6 +46,7 @@ const App = () => (
           <Route path="/volunteer-dashboard" element={<VolunteerDashboard />} />  {/* Volunteer Dashboard route */}
           <Route path="/about-me" element={<AboutMe />} />  {/* About Me route */}
           <Route path="/map" element={<Map />} />  {/* Map route */}
+          <Route path="/game" element={<GameHub />} />  {/* Game Hub route */}
           <Route path="/test" element={<SupabaseConnectionTest />} />  {/* Test route */}
           <Route path="*" element={<NotFound />} />
         </Routes>

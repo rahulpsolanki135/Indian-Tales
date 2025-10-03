@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, X, MapPin, Calendar, Camera, ShoppingBag, BookOpen, Mail, User, LogOut, ScanEye, Shield, ChevronDown, MoreHorizontal } from "lucide-react";
+import { Menu, X, MapPin, Calendar, Camera, ShoppingBag, BookOpen, Mail, User, LogOut, ScanEye, Shield, ChevronDown, MoreHorizontal, Gamepad2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/useAuth";
@@ -20,6 +20,7 @@ const Navigation = () => {
     { key: 'festivals', path: '/festivals', icon: Calendar },
     { key: 'heritage', path: '/heritage', icon: Camera },
     { key: 'arvr', path: '/ARVR', icon: ScanEye },
+    { key: 'game', path: '/game', icon: Gamepad2 }, // Game Hub navigation
   ];
 
   // Items that go in the "Others" dropdown
@@ -58,7 +59,7 @@ const Navigation = () => {
               <Link key={item.key} to={item.path}>
                 <Button variant="ghost" className="hover:bg-primary/10 hover:text-primary transition-colors">
                   {item.icon && <item.icon className="w-4 h-4 mr-2" />}
-                  {t(`nav.${item.key}`)}
+                  {item.key === 'game' ? 'Game' : t(`nav.${item.key}`)}
                 </Button>
               </Link>
             ))}
@@ -180,7 +181,7 @@ const Navigation = () => {
                 >
                   <Button variant="ghost" className="w-full justify-start hover:bg-primary/10 hover:text-primary transition-all duration-200 py-3">
                     {item.icon && <item.icon className="w-4 h-4 mr-3" />}
-                    <span className="text-sm font-medium">{t(`nav.${item.key}`)}</span>
+                    <span className="text-sm font-medium">{item.key === 'game' ? 'Game' : t(`nav.${item.key}`)}</span>
                   </Button>
                 </Link>
               ))}
