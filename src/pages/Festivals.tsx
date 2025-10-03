@@ -32,7 +32,8 @@ import {
   PieChart,
   ArrowRight,
   X,
-  TrendingUp
+  TrendingUp,
+  Tag
 } from "lucide-react";
 
 // Custom CSS animations for enhanced UI effects
@@ -832,20 +833,6 @@ const Festivals = () => {
     });
   }, [searchTerm, selectedMonth, selectedCategory, showFavoritesOnly, favorites]);
 
-  const spotlightFestival = useMemo(() => {
-    if (filteredFestivals.length > 0) {
-      return [...filteredFestivals].sort(
-        (a, b) => (b.traditions?.length ?? 0) - (a.traditions?.length ?? 0)
-      )[0];
-    }
-
-    const currentMonthMatch = festivals.find(festival =>
-      festival.date.toLowerCase().includes(currentMonthName.toLowerCase())
-    );
-
-    return currentMonthMatch ?? festivals[0];
-  }, [filteredFestivals, currentMonthName]);
-
   const busiestMonth = festivalAnalytics.topMonths[0];
 
   return (
@@ -946,373 +933,343 @@ const Festivals = () => {
       <div className="px-4 pb-16">
         <div className="container mx-auto" id="festivals-grid">
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
-            <div className="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 shadow-xl flex items-start gap-4">
-              <div className="p-3 rounded-xl bg-purple-500/20 border border-purple-500/30">
-                <PartyPopper className="w-6 h-6 text-purple-300" />
-              </div>
-              <div>
-                <p className="text-sm uppercase tracking-wide text-slate-400">Festivals Catalogued</p>
-                <p className="text-3xl font-bold text-white mt-1">{festivals.length}</p>
-                <p className="text-xs text-slate-500 mt-2">Spanning every season and region across India</p>
-              </div>
-            </div>
-            <div className="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 shadow-xl flex items-start gap-4">
-              <div className="p-3 rounded-xl bg-blue-500/20 border border-blue-500/30">
-                <PieChart className="w-6 h-6 text-blue-300" />
-              </div>
-              <div>
-                <p className="text-sm uppercase tracking-wide text-slate-400">Celebration Styles</p>
-                <p className="text-3xl font-bold text-white mt-1">{uniqueCategoriesCount}</p>
-                <p className="text-xs text-slate-500 mt-2">Religious, harvest, regional, national, and cultural highlights</p>
-              </div>
-            </div>
-            <div className="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 shadow-xl flex items-start gap-4">
-              <div className="p-3 rounded-xl bg-amber-500/20 border border-amber-500/30">
-                <Sparkles className="w-6 h-6 text-amber-300" />
-              </div>
-              <div>
-                <p className="text-sm uppercase tracking-wide text-slate-400">Traditions Documented</p>
-                <p className="text-3xl font-bold text-white mt-1">{festivalAnalytics.totalTraditions}</p>
-                <p className="text-xs text-slate-500 mt-2">An average of {averageTraditions}+ rituals per celebration</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-14">
+            {/* Stat Card Template */}
+            <div aria-label={`Total festivals catalogued: ${festivals.length}`} className="group relative overflow-hidden rounded-3xl p-6 bg-gradient-to-br from-slate-800/80 via-slate-800/70 to-slate-900/80 border border-slate-600/50 hover:border-primary/60 shadow-xl hover:shadow-2xl hover:shadow-primary/10 backdrop-blur-xl transition-all duration-500">
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-[radial-gradient(circle_at_30%_20%,hsl(var(--primary)/0.25),transparent_60%),radial-gradient(circle_at_75%_80%,rgba(249,115,22,0.25),transparent_55%)]" />
+              <div className="relative flex items-start gap-5">
+                <div className="relative">
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-purple-500/30 to-fuchsia-500/20 border border-purple-400/30 shadow-inner shadow-purple-900/40 ring-1 ring-white/10 group-hover:scale-110 group-hover:shadow-purple-500/40 transition-all duration-500">
+                    <PartyPopper className="w-7 h-7 text-purple-200 drop-shadow" />
+                    <div className="absolute -inset-1 rounded-2xl opacity-0 group-hover:opacity-60 blur-xl bg-gradient-to-br from-purple-500/40 to-fuchsia-500/30 transition-opacity duration-500" />
+                  </div>
+                </div>
+                <div className="flex-1 relative">
+                  <p className="text-[11px] font-semibold tracking-[0.15em] uppercase text-slate-400 group-hover:text-slate-300 transition-colors">Festivals Catalogued</p>
+                  <div className="mt-1 flex items-baseline gap-2">
+                    <p className="text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent drop-shadow-sm">{festivals.length}</p>
+                    <span className="text-xs text-primary/70 font-medium translate-y-1">total</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-2 leading-relaxed line-clamp-2">Spanning every season and region across India</p>
+                  <div className="mt-3 h-1 rounded-full bg-slate-700/70 overflow-hidden">
+                    <div className="h-full w-3/4 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 group-hover:animate-pulse" />
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="bg-slate-800/70 border border-slate-700 rounded-2xl p-5 shadow-xl flex items-start gap-4">
-              <div className="p-3 rounded-xl bg-rose-500/20 border border-rose-500/30">
-                <Heart className="w-6 h-6 text-rose-300" />
+
+            <div aria-label={`Distinct celebration styles: ${uniqueCategoriesCount}`} className="group relative overflow-hidden rounded-3xl p-6 bg-gradient-to-br from-slate-800/80 via-slate-800/70 to-slate-900/80 border border-slate-600/50 hover:border-blue-500/60 shadow-xl hover:shadow-2xl hover:shadow-blue-500/10 backdrop-blur-xl transition-all duration-500">
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-[radial-gradient(circle_at_35%_25%,rgba(59,130,246,0.35),transparent_60%),radial-gradient(circle_at_80%_75%,rgba(29,78,216,0.35),transparent_55%)]" />
+              <div className="relative flex items-start gap-5">
+                <div className="relative">
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-500/30 to-cyan-500/20 border border-blue-400/30 shadow-inner shadow-blue-900/40 ring-1 ring-white/10 group-hover:scale-110 group-hover:shadow-blue-500/40 transition-all duration-500">
+                    <PieChart className="w-7 h-7 text-blue-200 drop-shadow" />
+                    <div className="absolute -inset-1 rounded-2xl opacity-0 group-hover:opacity-60 blur-xl bg-gradient-to-br from-blue-500/40 to-cyan-500/30 transition-opacity duration-500" />
+                  </div>
+                </div>
+                <div className="flex-1 relative">
+                  <p className="text-[11px] font-semibold tracking-[0.15em] uppercase text-slate-400 group-hover:text-slate-300 transition-colors">Celebration Styles</p>
+                  <div className="mt-1 flex items-baseline gap-2">
+                    <p className="text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent drop-shadow-sm">{uniqueCategoriesCount}</p>
+                    <span className="text-xs text-blue-400/70 font-medium translate-y-1">types</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-2 leading-relaxed line-clamp-2">Religious, harvest, regional, national, and cultural highlights</p>
+                  <div className="mt-3 h-1 rounded-full bg-slate-700/70 overflow-hidden">
+                    <div className="h-full w-2/3 bg-gradient-to-r from-blue-400 via-cyan-400 to-emerald-300 group-hover:animate-pulse" />
+                  </div>
+                </div>
               </div>
-              <div>
-                <p className="text-sm uppercase tracking-wide text-slate-400">Your Saved Favorites</p>
-                <p className="text-3xl font-bold text-white mt-1">{favorites.length}</p>
-                <p className="text-xs text-slate-500 mt-2">Keep track of the festivals that inspire you</p>
+            </div>
+
+            <div aria-label={`Total traditions documented: ${festivalAnalytics.totalTraditions}`} className="group relative overflow-hidden rounded-3xl p-6 bg-gradient-to-br from-slate-800/80 via-slate-800/70 to-slate-900/80 border border-slate-600/50 hover:border-amber-500/60 shadow-xl hover:shadow-2xl hover:shadow-amber-500/10 backdrop-blur-xl transition-all duration-500">
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-[radial-gradient(circle_at_30%_25%,rgba(245,158,11,0.35),transparent_60%),radial-gradient(circle_at_85%_70%,rgba(217,119,6,0.35),transparent_55%)]" />
+              <div className="relative flex items-start gap-5">
+                <div className="relative">
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-500/30 to-orange-500/20 border border-amber-400/30 shadow-inner shadow-amber-900/40 ring-1 ring-white/10 group-hover:scale-110 group-hover:shadow-amber-500/40 transition-all duration-500">
+                    <Sparkles className="w-7 h-7 text-amber-200 drop-shadow" />
+                    <div className="absolute -inset-1 rounded-2xl opacity-0 group-hover:opacity-60 blur-xl bg-gradient-to-br from-amber-500/40 to-orange-500/30 transition-opacity duration-500" />
+                  </div>
+                </div>
+                <div className="flex-1 relative">
+                  <p className="text-[11px] font-semibold tracking-[0.15em] uppercase text-slate-400 group-hover:text-slate-300 transition-colors">Traditions Documented</p>
+                  <div className="mt-1 flex items-baseline gap-2">
+                    <p className="text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent drop-shadow-sm">{festivalAnalytics.totalTraditions}</p>
+                    <span className="text-xs text-amber-400/70 font-medium translate-y-1">rituals</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-2 leading-relaxed line-clamp-2">Avg {averageTraditions}+ per celebration</p>
+                  <div className="mt-3 h-1 rounded-full bg-slate-700/70 overflow-hidden">
+                    <div className="h-full w-4/5 bg-gradient-to-r from-amber-400 via-orange-400 to-pink-400 group-hover:animate-pulse" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div aria-label={`Saved favorite festivals: ${favorites.length}`} className="group relative overflow-hidden rounded-3xl p-6 bg-gradient-to-br from-slate-800/80 via-slate-800/70 to-slate-900/80 border border-slate-600/50 hover:border-rose-500/60 shadow-xl hover:shadow-2xl hover:shadow-rose-500/10 backdrop-blur-xl transition-all duration-500">
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-[radial-gradient(circle_at_25%_30%,rgba(244,63,94,0.35),transparent_60%),radial-gradient(circle_at_80%_75%,rgba(190,18,60,0.35),transparent_55%)]" />
+              <div className="relative flex items-start gap-5">
+                <div className="relative">
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-rose-500/30 to-pink-500/20 border border-rose-400/30 shadow-inner shadow-rose-900/40 ring-1 ring-white/10 group-hover:scale-110 group-hover:shadow-rose-500/40 transition-all duration-500">
+                    <Heart className="w-7 h-7 text-rose-200 drop-shadow" />
+                    <div className="absolute -inset-1 rounded-2xl opacity-0 group-hover:opacity-60 blur-xl bg-gradient-to-br from-rose-500/40 to-pink-500/30 transition-opacity duration-500" />
+                  </div>
+                </div>
+                <div className="flex-1 relative">
+                  <p className="text-[11px] font-semibold tracking-[0.15em] uppercase text-slate-400 group-hover:text-slate-300 transition-colors">Your Saved Favorites</p>
+                  <div className="mt-1 flex items-baseline gap-2">
+                    <p className="text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent drop-shadow-sm">{favorites.length}</p>
+                    <span className="text-xs text-rose-400/70 font-medium translate-y-1">saved</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-2 leading-relaxed line-clamp-2">Keep track of the festivals that inspire you</p>
+                  <div className="mt-3 h-1 rounded-full bg-slate-700/70 overflow-hidden">
+                    <div className="h-full w-1/3 bg-gradient-to-r from-rose-400 via-pink-400 to-fuchsia-400 group-hover:animate-pulse" />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          {spotlightFestival && (
-            <div className="mb-12 grid lg:grid-cols-[2fr_1fr] gap-6 items-stretch">
-              <div className="relative overflow-hidden rounded-3xl border border-purple-500/20 bg-slate-900/60 shadow-2xl backdrop-blur-sm">
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-600/20 via-transparent to-pink-500/10" />
-                <div className="relative grid md:grid-cols-[1.4fr_1fr] gap-6 p-6">
-                  <div className="relative overflow-hidden rounded-2xl min-h-[220px]">
-                    <img
-                      src={spotlightFestival.image}
-                      alt={spotlightFestival.name}
-                      className="h-full w-full object-cover rounded-2xl"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent rounded-2xl" />
-                    <div className="absolute top-4 left-4">
-                      <Badge className={`text-xs px-3 py-1 ${getCategoryBadgeStyle(spotlightFestival.category)}`}>
-                        Spotlight • {spotlightFestival.category ?? "Cultural"}
-                      </Badge>
-                    </div>
-                    <div className="absolute bottom-4 left-4">
-                      <div className="flex flex-wrap gap-2 text-xs text-white/90">
-                        <span className="inline-flex items-center gap-2 rounded-full bg-black/40 px-3 py-1 backdrop-blur-sm">
-                          <Calendar className="w-3.5 h-3.5" />
-                          {spotlightFestival.date}
-                        </span>
-                        {spotlightFestival.regions?.[0] && (
-                          <span className="inline-flex items-center gap-2 rounded-full bg-black/40 px-3 py-1 backdrop-blur-sm">
-                            <Compass className="w-3.5 h-3.5" />
-                            {spotlightFestival.regions[0]}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex flex-col justify-between">
-                    <div>
-                      <h3 className="text-2xl font-semibold text-white mb-2">
-                        Festival Spotlight: {spotlightFestival.name}
-                      </h3>
-                      <p className="text-sm text-slate-300 leading-relaxed mb-4 line-clamp-4">
-                        {spotlightFestival.description}
-                      </p>
-                      {spotlightFestival.traditions && spotlightFestival.traditions.length > 0 && (
-                        <div className="space-y-2">
-                          <p className="text-xs uppercase tracking-wide text-slate-400">Signature Traditions</p>
-                          <div className="flex flex-wrap gap-2">
-                            {spotlightFestival.traditions.slice(0, 3).map((tradition, index) => (
-                              <Badge
-                                key={index}
-                                className="bg-purple-500/15 text-purple-200 border-purple-500/20"
-                              >
-                                {tradition}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3 mt-6">
-                      <Button
-                        className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
-                        onClick={() => setSelectedFestival(spotlightFestival)}
-                      >
-                        Dive into the Story
-                        <ArrowRight className="w-4 h-4 ml-2" />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className={`border-slate-600 text-slate-300 hover:bg-slate-700 ${
-                          favorites.includes(spotlightFestival.name)
-                            ? "bg-rose-500/20 text-rose-300 border-rose-500/30"
-                            : ""
-                        }`}
-                        onClick={() => toggleFavorite(spotlightFestival.name)}
-                      >
-                        <BookmarkPlus className="w-4 h-4 mr-2" />
-                        {favorites.includes(spotlightFestival.name) ? "In Favorites" : "Save"}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-slate-800/70 border border-slate-700 rounded-3xl p-6 shadow-2xl flex flex-col justify-between">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <p className="text-xs uppercase tracking-wide text-slate-400">Busiest Celebration Window</p>
-                    <p className="text-2xl font-bold text-white mt-1">
-                      {busiestMonth ? `${busiestMonth.month}` : "Seasonal insights"}
-                    </p>
-                    {busiestMonth && (
-                      <p className="text-sm text-slate-400 mt-1">{busiestMonth.count} major festivals this month</p>
-                    )}
-                  </div>
-                  <div className="p-3 rounded-xl bg-amber-500/20 border border-amber-500/30">
-                    <Sun className="w-6 h-6 text-amber-300" />
-                  </div>
-                </div>
-                <div className="space-y-4">
-                  <p className="text-sm text-slate-300 leading-relaxed">
-                    Use the quick analytics to jump into peak celebration months. Tap a month to focus your calendar filters instantly.
-                  </p>
-                  <div className="space-y-3">
-                    {festivalAnalytics.topMonths.map(({ month, count }) => (
-                      <button
-                        key={month}
-                        onClick={() => setSelectedMonth(month)}
-                        className={`w-full text-left rounded-xl border border-slate-700 bg-slate-900/60 px-4 py-3 transition-all duration-300 hover:border-purple-500/40 hover:bg-purple-500/10 ${
-                          selectedMonth === month ? "border-purple-500/50 bg-purple-500/10" : ""
-                        }`}
-                      >
-                        <div className="flex items-center justify-between text-white">
-                          <span className="font-medium">{month}</span>
-                          <span className="text-sm text-slate-300">{count} festivals</span>
-                        </div>
-                        <div className="mt-2 h-2 bg-slate-700/70 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-gradient-to-r from-purple-500 to-pink-500"
-                            style={{ width: `${Math.max(12, (count / maxMonthlyCount) * 100)}%` }}
-                          />
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* Search and Filter Section */}
-          <div className="mb-8 space-y-4">
-            <div className="flex flex-col md:flex-row gap-4 items-center justify-center">
+          <div className="mb-12 relative overflow-hidden rounded-3xl p-8 transition-all duration-500 group">
+            {/* Layered background for blended glass effect */}
+            <div className="absolute inset-0 bg-gradient-to-br from-background/80 via-background/60 to-background/80 backdrop-blur-xl" />
+            <div className="absolute inset-0 opacity-[0.15] bg-[radial-gradient(circle_at_30%_20%,hsl(var(--primary)/0.5),transparent_60%),radial-gradient(circle_at_75%_65%,rgba(249,115,22,0.4),transparent_55%)]" />
+            <div className="absolute inset-0 ring-1 ring-white/5 rounded-3xl" />
+            <div className="absolute inset-px rounded-[calc(theme(borderRadius.3xl)-1px)] bg-gradient-to-br from-white/[0.03] via-white/[0.015] to-transparent" />
+            <div className="absolute -top-32 -right-32 w-72 h-72 bg-primary/10 rounded-full blur-3xl opacity-0 group-hover:opacity-40 transition-opacity duration-700" />
+            <div className="absolute -bottom-32 -left-10 w-60 h-60 bg-orange-500/10 rounded-full blur-3xl opacity-0 group-hover:opacity-40 transition-opacity duration-700 delay-150" />
+
+            <div className="relative z-10 flex flex-col lg:flex-row gap-8 items-center justify-between">
               {/* Search Bar */}
-              <div className="relative max-w-md w-full">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+              <div className="relative flex-1 max-w-xl w-full">
+                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-primary/80 group-focus-within:text-primary">
+                  <Search className="w-5 h-5" />
+                </div>
                 <Input
                   placeholder="Search festivals..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 bg-slate-800/50 border-slate-600/50 text-white placeholder:text-slate-400 focus:border-purple-500/50 focus:ring-purple-500/20"
+                  className="pl-12 pr-14 h-14 rounded-2xl bg-gradient-to-r from-slate-900/70 to-slate-800/60 border border-slate-600/60 focus:border-primary/70 focus:ring-2 focus:ring-primary/20 text-slate-100 placeholder:text-slate-400 shadow-inner shadow-black/40 ring-1 ring-black/30 backdrop-blur-md transition-all duration-300 hover:bg-slate-900/80"
                 />
                 {searchTerm && (
                   <button
                     onClick={() => setSearchTerm("")}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors duration-200 p-1.5 rounded-full hover:bg-primary/20 bg-slate-700/60 border border-white/10 backdrop-blur"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 )}
               </div>
 
-              {/* Month Filter */}
-              <div className="flex items-center gap-2">
-                <Filter className="w-5 h-5 text-slate-400" />
-                <select
-                  value={selectedMonth}
-                  onChange={(e) => setSelectedMonth(e.target.value)}
-                  className="bg-slate-800/50 border border-slate-600/50 text-white rounded-lg px-4 py-2 focus:border-purple-500/50 focus:ring-purple-500/20 focus:outline-none"
+              {/* Filter Controls */}
+              <div className="flex flex-col sm:flex-row gap-6 items-center">
+                {/* Month Filter */}
+                <div className="flex items-center gap-3">
+                  <div className="p-3 rounded-xl bg-gradient-to-br from-primary/25 to-orange-500/25 border border-primary/40 shadow-md">
+                    <Filter className="w-5 h-5 text-white drop-shadow" />
+                  </div>
+                  <div className="relative">
+                    <select
+                      value={selectedMonth}
+                      onChange={(e) => setSelectedMonth(e.target.value)}
+                      className="peer h-14 pr-10 bg-gradient-to-r from-slate-900/70 to-slate-800/60 border border-slate-600/60 focus:border-primary/70 focus:ring-2 focus:ring-primary/20 text-slate-100 rounded-2xl px-5 py-2 shadow-inner shadow-black/40 backdrop-blur-md transition-all duration-300 hover:bg-slate-900/80 cursor-pointer min-w-[150px] font-medium appearance-none"
+                    >
+                      {MONTHS.map(month => (
+                        <option key={month} value={month} className="bg-slate-900 text-slate-100">
+                          {month}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 peer-focus:text-primary transition-colors">
+                      ▾
+                    </div>
+                  </div>
+                </div>
+
+                {/* Category Filter */}
+                <div className="flex items-center gap-3">
+                  <span className="text-slate-300 text-xs tracking-wide uppercase font-semibold">Category</span>
+                  <div className="relative">
+                    <select
+                      value={selectedCategory}
+                      onChange={(e) => setSelectedCategory(e.target.value)}
+                      className="peer h-14 pr-10 bg-gradient-to-r from-slate-900/70 to-slate-800/60 border border-slate-600/60 focus:border-primary/70 focus:ring-2 focus:ring-primary/20 text-slate-100 rounded-2xl px-5 py-2 shadow-inner shadow-black/40 backdrop-blur-md transition-all duration-300 hover:bg-slate-900/80 cursor-pointer min-w-[150px] font-medium appearance-none"
+                    >
+                      {FESTIVAL_CATEGORIES.map(category => (
+                        <option key={category} value={category} className="bg-slate-900 text-slate-100">
+                          {category}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 peer-focus:text-primary transition-colors">
+                      ▾
+                    </div>
+                  </div>
+                </div>
+
+                {/* Favorites Toggle */}
+                <Button
+                  variant={showFavoritesOnly ? "default" : "outline"}
+                  size="lg"
+                  onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
+                  className={`relative h-14 px-8 rounded-2xl font-semibold overflow-hidden transition-all duration-500 group/fav ${
+                    showFavoritesOnly 
+                      ? 'bg-gradient-to-r from-rose-500 via-pink-500 to-fuchsia-500 text-white shadow-lg shadow-rose-500/30 ring-1 ring-white/10' 
+                      : 'bg-gradient-to-r from-slate-900/70 to-slate-800/60 border border-slate-600/60 text-slate-100 hover:border-primary/70 hover:shadow-lg hover:shadow-primary/30'
+                  }`}
                 >
-                  {MONTHS.map(month => (
-                    <option key={month} value={month} className="bg-slate-800">
-                      {month}
-                    </option>
-                  ))}
-                </select>
+                  <div className={`absolute inset-0 opacity-0 group-hover/fav:opacity-100 transition-opacity duration-500 ${showFavoritesOnly ? 'bg-white/10' : 'bg-primary/5'}`} />
+                  <span className="relative flex items-center">
+                    <BookmarkPlus className="w-5 h-5 mr-2 drop-shadow" />
+                    Favorites ({favorites.length})
+                  </span>
+                </Button>
               </div>
-
-              {/* Category Filter */}
-              <div className="flex items-center gap-2">
-                <span className="text-slate-400 text-sm">Category:</span>
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="bg-slate-800/50 border border-slate-600/50 text-white rounded-lg px-4 py-2 focus:border-purple-500/50 focus:ring-purple-500/20 focus:outline-none"
-                >
-                  {FESTIVAL_CATEGORIES.map(category => (
-                    <option key={category} value={category} className="bg-slate-800">
-                      {category}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Favorites Toggle */}
-              <Button
-                variant={showFavoritesOnly ? "default" : "outline"}
-                size="sm"
-                onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
-                className={`${
-                  showFavoritesOnly 
-                    ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white' 
-                    : 'border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white'
-                } transition-all duration-300`}
-              >
-                <BookmarkPlus className="w-4 h-4 mr-2" />
-                Favorites ({favorites.length})
-              </Button>
             </div>
 
-            {/* Results Counter */}
-            <div className="text-center">
-              <p className="text-slate-400 text-sm">
-                Showing {filteredFestivals.length} of {festivals.length} festivals
-                {searchTerm && <span> for "{searchTerm}"</span>}
-                {selectedMonth !== "All" && <span> in {selectedMonth}</span>}
-                {selectedCategory !== "All" && <span> in {selectedCategory} category</span>}
-                {showFavoritesOnly && <span> from favorites</span>}
-              </p>
-            </div>
-          </div>
-
-          {/* Quick Month Navigation */}
-          <div className="mb-8">
-            <h3 className="text-lg font-semibold text-white mb-4 text-center">Quick Month Navigation</h3>
-            <div className="flex flex-wrap justify-center gap-2">
-              {MONTHS.slice(1).map(month => {
-                const festivalCount = festivals.filter(f => 
-                  f.date.toLowerCase().includes(month.toLowerCase())
-                ).length;
-                return (
-                  <Button
-                    key={month}
-                    variant={selectedMonth === month ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setSelectedMonth(month)}
-                    className={`${
-                      selectedMonth === month 
-                        ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white' 
-                        : 'border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white'
-                    } transition-all duration-300`}
-                  >
-                    {month.slice(0, 3)} ({festivalCount})
-                  </Button>
-                );
-              })}
-              <Button
-                variant={selectedMonth === "All" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedMonth("All")}
-                className={`${
-                  selectedMonth === "All" 
-                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white' 
-                    : 'border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white'
-                } transition-all duration-300`}
-              >
-                All ({festivals.length})
-              </Button>
-            </div>
-          </div>
-
-          <div className="mb-12 grid lg:grid-cols-[2fr_1fr] gap-6">
-            <div className="bg-slate-800/70 border border-slate-700 rounded-3xl p-6 shadow-xl">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-2xl font-semibold text-white">Festival Journey</h3>
-                  <p className="text-sm text-slate-400 mt-1">
-                    Follow the cultural rhythm month-by-month and jump straight to the celebrations calling you next.
+            {/* Results Counter & Status */}
+            <div className="relative z-10 mt-10">
+              <div className="mx-auto max-w-3xl">
+                <div className="flex items-center justify-center gap-3 py-4 px-6 rounded-2xl bg-gradient-to-r from-slate-900/70 to-slate-800/60 border border-slate-600/50 shadow-inner shadow-black/40 backdrop-blur-md">
+                  <div className="w-2.5 h-2.5 bg-gradient-to-r from-primary to-orange-500 rounded-full animate-pulse shadow-md" />
+                  <p className="text-slate-300 text-sm font-medium text-center leading-relaxed">
+                    Showing <span className="text-primary font-bold">{filteredFestivals.length}</span> of <span className="text-white font-bold">{festivals.length}</span> festivals
+                    {searchTerm && <span className="text-primary font-semibold"> matching "{searchTerm}"</span>}
+                    {selectedMonth !== "All" && <span className="text-orange-400 font-semibold"> in {selectedMonth}</span>}
+                    {selectedCategory !== "All" && <span className="text-green-400 font-semibold"> in {selectedCategory} category</span>}
+                    {showFavoritesOnly && <span className="text-rose-400 font-semibold"> from your favorites</span>}
                   </p>
                 </div>
-                <div className="p-3 rounded-xl bg-purple-500/20 border border-purple-500/30">
-                  <TrendingUp className="w-6 h-6 text-purple-200" />
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-12 grid lg:grid-cols-[2fr_1fr] gap-8">
+            {/* Festival Journey Section */}
+            <div className="bg-gradient-to-br from-card to-card/50 border border-primary/20 hover:border-primary/30 rounded-3xl p-8 shadow-lg hover:shadow-2xl hover:shadow-primary/10 backdrop-blur-sm transition-all duration-500 group">
+              <div className="flex items-start justify-between gap-4 mb-8">
+                <div>
+                  <div className="inline-flex items-center gap-2 bg-gradient-to-r from-primary/20 to-orange-500/20 backdrop-blur-sm border border-primary/20 text-primary px-4 py-2 rounded-full text-sm font-medium mb-4 animate-fade-in shadow-lg">
+                    <Calendar className="w-4 h-4" />
+                    Monthly Explorer
+                  </div>
+                  <h3 className="text-3xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors duration-300">
+                    Festival Journey
+                  </h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Navigate through India's cultural calendar. Click any month to discover its unique celebrations and traditions.
+                  </p>
+                </div>
+                <div className="p-4 rounded-2xl bg-gradient-to-br from-primary/20 to-orange-500/20 border border-primary/30 shadow-lg group-hover:shadow-xl transition-all duration-300 group-hover:scale-105">
+                  <TrendingUp className="w-8 h-8 text-primary group-hover:animate-pulse" />
                 </div>
               </div>
-              <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-6">
-                {festivalAnalytics.monthlyCounts.map(({ month, count }) => (
+              
+              <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                {festivalAnalytics.monthlyCounts.map(({ month, count }, index) => (
                   <div
                     key={month}
-                    className={`rounded-2xl border px-4 py-4 bg-slate-900/60 transition-all duration-300 ${
-                      selectedMonth === month ? "border-purple-500/50 shadow-purple-500/20 shadow-lg" : "border-slate-700"
+                    className={`group relative overflow-hidden rounded-xl border bg-gradient-to-br from-card to-card/80 p-5 transition-all duration-500 hover:scale-105 hover:-translate-y-1 cursor-pointer animate-fade-in-up ${
+                      selectedMonth === month 
+                        ? "border-primary/50 shadow-xl shadow-primary/20 bg-gradient-to-br from-primary/10 to-orange-500/10" 
+                        : "border-primary/20 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
                     }`}
+                    style={{ animationDelay: `${index * 100}ms` }}
+                    onClick={() => setSelectedMonth(month)}
                   >
-                    <div className="flex items-center justify-between text-white">
-                      <span className="font-semibold">{month.slice(0, 3)}</span>
-                      <span className="text-sm text-slate-400">{count}</span>
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-orange-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    
+                    <div className="relative z-10">
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="text-lg font-bold text-foreground group-hover:text-primary transition-colors duration-300">
+                          {month}
+                        </div>
+                        <div className="text-2xl font-bold text-primary">
+                          {count}
+                        </div>
+                      </div>
+                      
+                      <div className="h-2 bg-muted rounded-full overflow-hidden mb-4">
+                        <div
+                          className="h-full bg-gradient-to-r from-primary to-orange-500 transition-all duration-700 group-hover:from-primary/80 group-hover:to-orange-500/80"
+                          style={{ width: `${Math.max(15, (count / maxMonthlyCount) * 100)}%` }}
+                        />
+                      </div>
+                      
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">{count} festival{count !== 1 ? 's' : ''}</span>
+                        <div className="flex items-center text-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                          <span className="text-xs mr-1">Explore</span>
+                          <ArrowRight className="w-3 h-3 transform group-hover:translate-x-1 transition-transform duration-300" />
+                        </div>
+                      </div>
                     </div>
-                    <div className="h-2 mt-3 bg-slate-800 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-gradient-to-r from-purple-500 to-pink-500"
-                        style={{ width: `${Math.max(8, (count / maxMonthlyCount) * 100)}%` }}
-                      />
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="mt-3 w-full text-purple-200 hover:text-white hover:bg-purple-500/10"
-                      onClick={() => setSelectedMonth(month)}
-                    >
-                      Explore {month}
-                    </Button>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="bg-slate-800/70 border border-slate-700 rounded-3xl p-6 shadow-xl">
-              <div className="flex items-center justify-between gap-4">
+            {/* Celebration Themes Section */}
+            <div className="bg-gradient-to-br from-card to-card/50 border border-primary/20 hover:border-primary/30 rounded-3xl p-8 shadow-lg hover:shadow-2xl hover:shadow-primary/10 backdrop-blur-sm transition-all duration-500 group">
+              <div className="flex items-start justify-between gap-4 mb-8">
                 <div>
-                  <h3 className="text-2xl font-semibold text-white">Celebration Themes</h3>
-                  <p className="text-sm text-slate-400 mt-1">Discover the mix of festival genres represented this year.</p>
+                  <div className="inline-flex items-center gap-2 bg-gradient-to-r from-green-500/20 to-blue-500/20 backdrop-blur-sm border border-green-500/20 text-green-600 px-4 py-2 rounded-full text-sm font-medium mb-4 animate-fade-in shadow-lg">
+                    <Tag className="w-4 h-4" />
+                    Categories
+                  </div>
+                  <h3 className="text-3xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors duration-300">
+                    Festival Themes
+                  </h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Explore the diverse categories of Indian celebrations from religious to regional traditions.
+                  </p>
                 </div>
-                <div className="p-3 rounded-xl bg-blue-500/20 border border-blue-500/30">
-                  <PieChart className="w-6 h-6 text-blue-200" />
+                <div className="p-4 rounded-2xl bg-gradient-to-br from-green-500/20 to-blue-500/20 border border-green-500/30 shadow-lg group-hover:shadow-xl transition-all duration-300 group-hover:scale-105">
+                  <PieChart className="w-8 h-8 text-green-600 group-hover:animate-spin" />
                 </div>
               </div>
-              <div className="mt-6 space-y-3">
-                {categoryBreakdown.map(({ category, count }) => (
-                  <div key={category} className="rounded-2xl border border-slate-700 bg-slate-900/60 px-4 py-3">
-                    <div className="flex items-center justify-between text-white">
-                      <div className="flex items-center gap-2">
-                        <div className={`h-2 w-2 rounded-full ${
-                          category === "Religious" ? "bg-yellow-400" :
-                          category === "Harvest" ? "bg-green-400" :
-                          category === "Regional" ? "bg-blue-400" :
-                          category === "National" ? "bg-red-400" :
-                          "bg-purple-400"
-                        }`} />
-                        <span className="font-medium">{category}</span>
+              
+              <div className="space-y-4">
+                {categoryBreakdown.map(({ category, count }, index) => (
+                  <div 
+                    key={category} 
+                    className="group relative overflow-hidden rounded-xl border border-primary/20 hover:border-primary/40 bg-gradient-to-r from-card to-card/80 p-5 transition-all duration-500 hover:scale-105 hover:-translate-y-1 cursor-pointer animate-fade-in-up backdrop-blur-sm hover:shadow-lg hover:shadow-primary/10"
+                    style={{ animationDelay: `${index * 100}ms` }}
+                    onClick={() => setSelectedCategory(category)}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-orange-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    
+                    <div className="relative z-10">
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-4 h-4 rounded-full shadow-lg ${
+                            category === "Religious" ? "bg-gradient-to-r from-yellow-400 to-orange-500" :
+                            category === "Harvest" ? "bg-gradient-to-r from-green-400 to-emerald-500" :
+                            category === "Regional" ? "bg-gradient-to-r from-blue-400 to-cyan-500" :
+                            category === "National" ? "bg-gradient-to-r from-red-400 to-pink-500" :
+                            "bg-gradient-to-r from-purple-400 to-violet-500"
+                          }`} />
+                          <span className="font-semibold text-foreground group-hover:text-primary transition-colors duration-300">
+                            {category}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm text-muted-foreground">{count} festival{count !== 1 ? 's' : ''}</span>
+                          <ArrowRight className="w-4 h-4 text-primary opacity-0 group-hover:opacity-100 transform group-hover:translate-x-1 transition-all duration-300" />
+                        </div>
                       </div>
-                      <span className="text-sm text-slate-400">{count} festivals</span>
-                    </div>
-                    <div className="h-2 mt-2 bg-slate-800 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-gradient-to-r from-purple-500 to-pink-500"
-                        style={{ width: `${((count ?? 0) / festivals.length) * 100}%` }}
-                      />
+                      
+                      <div className="h-2 bg-muted rounded-full overflow-hidden">
+                        <div
+                          className={`h-full transition-all duration-700 ${
+                            category === "Religious" ? "bg-gradient-to-r from-yellow-400 to-orange-500" :
+                            category === "Harvest" ? "bg-gradient-to-r from-green-400 to-emerald-500" :
+                            category === "Regional" ? "bg-gradient-to-r from-blue-400 to-cyan-500" :
+                            category === "National" ? "bg-gradient-to-r from-red-400 to-pink-500" :
+                            "bg-gradient-to-r from-purple-400 to-violet-500"
+                          }`}
+                          style={{ width: `${Math.max(10, ((count ?? 0) / festivals.length) * 100)}%` }}
+                        />
+                      </div>
                     </div>
                   </div>
                 ))}
