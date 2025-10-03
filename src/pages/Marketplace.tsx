@@ -471,7 +471,7 @@ const Marketplace = () => {
           <div className="text-center mb-16">
             <div className="inline-flex items-center gap-3 bg-orange-100 text-orange-700 px-6 py-3 rounded-full mb-6">
               <ShoppingBag className="w-6 h-6" />
-              <span className="font-semibold text-lg">Swadeshi Artisan Marketplace</span>
+              <span className="font-semibold text-lg">Indian Tales Artisan Marketplace</span>
               <Sparkles className="w-5 h-5" />
             </div>
 

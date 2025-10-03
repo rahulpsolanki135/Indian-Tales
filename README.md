@@ -1,4 +1,8 @@
-# Welcome to your Lovable project
+# Indian Tales - Cultural Heritage Platform
+
+## Project Overview
+
+**Indian Tales** is a comprehensive digital platform celebrating India's rich cultural heritage, traditions, and diverse legacy. Experience virtual tours, explore heritage sites, connect with artisans, and immerse yourself in the timeless stories of India.
 
 ## Project info
 

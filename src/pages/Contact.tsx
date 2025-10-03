@@ -56,8 +56,8 @@ const Contact = () => {
                     </div>
                     <div>
                       <h3 className="font-semibold mb-1">Email</h3>
-                      <p className="text-muted-foreground">info@swadeshiheritage.in</p>
-                      <p className="text-muted-foreground">support@swadeshiheritage.in</p>
+                      <p className="text-muted-foreground">info@indiantales.in</p>
+                      <p className="text-muted-foreground">support@indiantales.in</p>
                     </div>
                   </div>
                 </CardContent>

@@ -35,7 +35,7 @@ const Footer = () => {
     />
               <div className="flex flex-col">
                 <span className="font-bold text-lg leading-none">Indian Tales</span>
-                <span className="text-xs text-white/70 leading-none">Heritage & Culture</span>
+                <span className="text-xs text-white/70 leading-none">Cultural Heritage</span>
               </div>
             </div>
             <p className="text-white/70 mb-4 text-sm">
@@ -117,7 +117,7 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="border-t border-white/10 pt-8 mt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-white/60">
-            <p>© 2025 Indian Tales Heritage & Culture. All rights reserved.</p>
+            <p>© 2025 Indian Tales. All rights reserved.</p>
             <p>Developed  by <span className="text-primary font-semibold">Techify</span></p>
           </div>
         </div>

@@ -47,7 +47,7 @@ const Navigation = () => {
             </div>
             <div className="flex flex-col">
               <span className="font-bold text-lg text-foreground leading-none">INDIAN TALES</span>
-              <span className="text-xs text-muted-foreground leading-none">Heritage & Culture</span>
+              <span className="text-xs text-muted-foreground leading-none">Cultural Heritage</span>
             </div>
           </Link>
 
