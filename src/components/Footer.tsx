@@ -2,23 +2,26 @@ import { Link } from "react-router-dom";
 import { Facebook, Twitter, Instagram, Youtube, Mail, MapPin, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useTranslation } from "react-i18next";
 
 const Footer = () => {
+  const { t } = useTranslation();
+  
   const quickLinks = [
-    { name: "Home", path: "/" },
-    { name: "States & UT", path: "/states" },
-    { name: "Festivals", path: "/festivals" },
-    { name: "Heritage Sites", path: "/heritage" },
-    { name: "Gallery", path: "/gallery" },
-    { name: "Blog", path: "/blog" }
+    { name: t('nav.home'), path: "/" },
+    { name: t('nav.states'), path: "/states" },
+    { name: t('nav.festivals'), path: "/festivals" },
+    { name: t('nav.heritage'), path: "/heritage" },
+    { name: t('nav.gallery'), path: "/gallery" },
+    { name: t('nav.blog'), path: "/blog" }
   ];
 
   const resources = [
-    { name: "About Us", path: "/about-us" },
-    { name: "Contact Us", path: "/contact" },
-    { name: "Privacy Policy", path: "/privacy-policy" },
-    { name: "Terms of Service", path: "/terms-of-service" },
-    { name: "Marketplace", path: "/marketplace" }
+    { name: t('pages.aboutUs'), path: "/about-us" },
+    { name: t('nav.contact'), path: "/contact" },
+    { name: t('pages.privacyPolicy'), path: "/privacy-policy" },
+    { name: t('pages.termsOfService'), path: "/terms-of-service" },
+    { name: t('nav.marketplace'), path: "/marketplace" }
   ];
 
   return (

@@ -176,22 +176,13 @@ const Navigation = () => {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {/* Enhanced Language Switcher */}
+            {/* Enhanced Language Switcher - Logo Only */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="ml-2 flex items-center gap-2 hover:bg-primary/10 hover:text-primary transition-all duration-200 px-3 py-2 rounded-lg">
-                  <div className="flex items-center gap-2">
-                    <div className="w-5 h-5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 flex items-center justify-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
-                        <path d="M4 5h7"></path>
-                        <path d="M9 3v2c0 4.418 -2.239 8 -5 8"></path>
-                        <path d="M5 9c0 2.144 2.952 3.908 6.7 4"></path>
-                        <path d="M12 20l4 -9l4 9"></path>
-                        <path d="M19.1 18h-6.2"></path>
-                      </svg>
-                    </div>
-                    <span className="text-sm font-medium">
-                      {supportedLanguages.find(lang => lang.code === i18n.language)?.native || i18n.language.toUpperCase()}
+                <Button variant="ghost" className="ml-2 flex items-center gap-1 hover:bg-primary/10 hover:text-primary transition-all duration-200 px-2 py-2 rounded-lg">
+                  <div className="flex items-center gap-1">
+                    <span className="text-lg">
+                      {supportedLanguages.find(lang => lang.code === i18n.language)?.flag || '🌐'}
                     </span>
                   </div>
                   <ChevronDown className="w-3 h-3 transition-transform duration-200 group-data-[state=open]:rotate-180" />
@@ -213,7 +204,7 @@ const Navigation = () => {
                         onClick={() => i18n.changeLanguage(lang.code)}
                       >
                         <div className="flex items-center gap-3">
-                          <div className={`w-2 h-2 rounded-full ${isActive ? 'bg-primary' : 'bg-muted-foreground/30'}`} />
+                          <span className="text-lg">{lang.flag}</span>
                           <div className="flex flex-col">
                             <span className="font-medium text-sm">{lang.native}</span>
                             <span className="text-xs text-muted-foreground">{lang.label}</span>
@@ -408,7 +399,7 @@ const Navigation = () => {
                               : 'hover:bg-muted/50 text-muted-foreground hover:text-foreground'
                           }`}
                         >
-                          <div className={`w-2 h-2 rounded-full ${isActive ? 'bg-primary' : 'bg-muted-foreground/30'}`} />
+                          <span className="text-sm">{lang.flag}</span>
                           <div>
                             <div className="text-xs font-medium">{lang.native}</div>
                             <div className="text-xs opacity-60">{lang.code.toUpperCase()}</div>

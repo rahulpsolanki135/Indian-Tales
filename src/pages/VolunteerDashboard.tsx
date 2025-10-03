@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Avatar, AvatarFallback, AvatarImage } from '../components/ui/avatar';
 import { Bell, Calendar, Camera, FileText, Heart, MapPin, Star, Trophy, Upload, Users } from 'lucide-react';
 import { Alert, AlertDescription } from '../components/ui/alert';
+import { useTranslation } from 'react-i18next';
 import MyContributions from '../components/volunteer/MyContributions';
 import HeritageSitesManagement from '../components/volunteer/HeritageSitesManagement';
 import CommunityEngagement from '../components/volunteer/CommunityEngagement';
@@ -47,6 +48,7 @@ interface UpcomingEvent {
 const VolunteerDashboard: React.FC = () => {
   const { user, session } = useAuth();
   const isAuthenticated = !!user && !!session;
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('overview');
   const [stats, setStats] = useState<VolunteerStats>({
     totalContributions: 0,

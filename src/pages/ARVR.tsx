@@ -4,11 +4,13 @@ import { Badge } from "@/components/ui/badge";
 import { ScanEye, Smartphone, Headphones, Globe, Camera, MapPin, Calendar, Star, ExternalLink } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 import Cities from "@/components/Cities";
 
 const ARVR = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const handleARExperience = () => {
     toast({
@@ -97,38 +99,205 @@ const ARVR = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
-      {/* Header Section */}
-      <div className="pt-20 pb-12 px-4">
-        <div className="container mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">
+      {/* Hero Section with Background */}
+      <div className="relative pt-20 pb-12 px-4 overflow-hidden">
+        {/* Background Image with Overlay */}
+        <div className="absolute inset-0 z-0">
+          <img 
+            src="/assets/heritage/fatehpur-sikri.jpg" 
+            alt="Heritage Background" 
+            className="w-full h-full object-cover opacity-20"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background/80" />
+        </div>
+        
+        {/* Content */}
+        <div className="container mx-auto text-center relative z-10">
+          <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6 backdrop-blur-sm">
             <ScanEye className="w-4 h-4" />
-            AR/VR Experiences
+            {t('arvr.arvrExperiences')}
           </div>
           <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6">
-            Immersive Indian
-            <span className="text-primary block">Heritage</span>
+            {t('arvr.immersiveHeritage')}
+            <span className="text-primary block">{t('nav.heritage')}</span>
           </h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
-            Step into India's rich cultural heritage through cutting-edge Augmented Reality and Virtual Reality experiences. 
-            Explore monuments, festivals, and traditions like never before.
+            {t('arvr.experienceHeritage')}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button 
               size="lg" 
-              className="bg-primary hover:bg-primary/90"
+              className="bg-primary hover:bg-primary/90 shadow-lg hover:shadow-xl transition-all duration-300"
               onClick={handleARExperience}
             >
               <Camera className="w-5 h-5 mr-2" />
-              Start AR Experience
+              {t('arvr.startAR')}
             </Button>
             <Button 
               size="lg" 
               variant="outline"
+              className="backdrop-blur-sm bg-white/10 hover:bg-white/20 border-white/20 hover:border-white/30"
               onClick={handleVRGallery}
             >
               <Headphones className="w-5 h-5 mr-2" />
-              VR Gallery
+              {t('arvr.virtualTour')}
             </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* AR/VR Experience Showcase */}
+      <div className="py-16 px-4 bg-muted/30">
+        <div className="container mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold mb-4">{t('arvr.arvrExperiences')}</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              {t('arvr.experienceHeritage')}
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* AR Experience 1 */}
+            <Card className="group overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-2">
+              <div className="relative overflow-hidden">
+                <img 
+                  src="/assets/heritage/agra-fort.jpg" 
+                  alt="Agra Fort AR Experience" 
+                  className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
+                />
+                <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors duration-300" />
+                <Badge className="absolute top-3 left-3 bg-primary/90 text-white">
+                  <ScanEye className="w-3 h-3 mr-1" />
+                  AR Experience
+                </Badge>
+              </div>
+              <CardContent className="p-4">
+                <h3 className="font-semibold text-lg mb-2 group-hover:text-primary transition-colors">Agra Fort</h3>
+                <p className="text-sm text-muted-foreground mb-3">
+                  Explore the magnificent Mughal architecture in augmented reality
+                </p>
+                <Button 
+                  size="sm" 
+                  className="w-full"
+                  onClick={() => {
+                    toast({
+                      title: "Agra Fort AR",
+                      description: "Launching AR experience for Agra Fort...",
+                    });
+                  }}
+                >
+                  <Camera className="w-4 h-4 mr-2" />
+                  Start AR Tour
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* VR Experience 2 */}
+            <Card className="group overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-2">
+              <div className="relative overflow-hidden">
+                <img 
+                  src="/assets/heritage/ajanta-caves.jpg" 
+                  alt="Ajanta Caves VR Experience" 
+                  className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
+                />
+                <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors duration-300" />
+                <Badge className="absolute top-3 left-3 bg-blue-600/90 text-white">
+                  <Headphones className="w-3 h-3 mr-1" />
+                  VR Experience
+                </Badge>
+              </div>
+              <CardContent className="p-4">
+                <h3 className="font-semibold text-lg mb-2 group-hover:text-primary transition-colors">Ajanta Caves</h3>
+                <p className="text-sm text-muted-foreground mb-3">
+                  Virtual journey through ancient Buddhist cave paintings and sculptures
+                </p>
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full"
+                  onClick={() => {
+                    toast({
+                      title: "Ajanta Caves VR",
+                      description: "Loading immersive VR experience...",
+                    });
+                  }}
+                >
+                  <Globe className="w-4 h-4 mr-2" />
+                  Enter VR World
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* AR Experience 3 */}
+            <Card className="group overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-2">
+              <div className="relative overflow-hidden">
+                <img 
+                  src="/assets/heritage/sun-temple.jpg" 
+                  alt="Sun Temple AR Experience" 
+                  className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
+                />
+                <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors duration-300" />
+                <Badge className="absolute top-3 left-3 bg-primary/90 text-white">
+                  <ScanEye className="w-3 h-3 mr-1" />
+                  AR Experience
+                </Badge>
+              </div>
+              <CardContent className="p-4">
+                <h3 className="font-semibold text-lg mb-2 group-hover:text-primary transition-colors">Sun Temple</h3>
+                <p className="text-sm text-muted-foreground mb-3">
+                  Interactive AR exploration of Konark's architectural marvel
+                </p>
+                <Button 
+                  size="sm" 
+                  className="w-full"
+                  onClick={() => {
+                    toast({
+                      title: "Sun Temple AR",
+                      description: "Preparing AR visualization of Sun Temple...",
+                    });
+                  }}
+                >
+                  <Camera className="w-4 h-4 mr-2" />
+                  Launch AR
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* VR Experience 4 */}
+            <Card className="group overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-2">
+              <div className="relative overflow-hidden">
+                <img 
+                  src="/assets/heritage/ellora-caves.jpg" 
+                  alt="Ellora Caves VR Experience" 
+                  className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
+                />
+                <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors duration-300" />
+                <Badge className="absolute top-3 left-3 bg-blue-600/90 text-white">
+                  <Headphones className="w-3 h-3 mr-1" />
+                  VR Experience
+                </Badge>
+              </div>
+              <CardContent className="p-4">
+                <h3 className="font-semibold text-lg mb-2 group-hover:text-primary transition-colors">Ellora Caves</h3>
+                <p className="text-sm text-muted-foreground mb-3">
+                  360° VR tour of the rock-cut temple complex and sculptures
+                </p>
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full"
+                  onClick={() => {
+                    toast({
+                      title: "Ellora Caves VR",
+                      description: "Initializing 360° VR cave exploration...",
+                    });
+                  }}
+                >
+                  <Globe className="w-4 h-4 mr-2" />
+                  Start VR Tour
+                </Button>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </div>
