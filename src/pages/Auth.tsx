@@ -105,6 +105,7 @@ const Auth = () => {
           full_name: values.fullName,
           location: values.location || null,
           interests: values.interests || [],
+          role: values.role, // Store the actual role
           bio: values.role === 'volunteer' 
             ? `Heritage ${values.specialization || 'enthusiast'} - ${values.experienceLevel || 'beginner'} level` 
             : `Heritage explorer from ${values.location || 'India'}`,

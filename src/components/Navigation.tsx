@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, X, MapPin, Calendar, Camera, ShoppingBag, BookOpen, Mail, User, LogOut, ScanEye } from "lucide-react";
+import { Menu, X, MapPin, Calendar, Camera, ShoppingBag, BookOpen, Mail, User, LogOut, ScanEye, Shield, ChevronDown, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/useAuth";
 
 const Navigation = () => {
@@ -9,15 +10,20 @@ const Navigation = () => {
   const { user, userRole, signOut } = useAuth();
   const navigate = useNavigate();
 
-  const navItems = [
+  // Main navigation items
+  const mainNavItems = [
     { name: "Home", path: "/", icon: null },
     { name: "States & UT", path: "/states", icon: MapPin },
     { name: "Festivals", path: "/festivals", icon: Calendar },
     { name: "Heritage Sites", path: "/heritage", icon: Camera },
+    { name: "AR/VR", path: "/ARVR", icon: ScanEye },
+  ];
+
+  // Items that go in the "Others" dropdown
+  const othersItems = [
     { name: "Gallery", path: "/gallery", icon: Camera },
     { name: "Marketplace", path: "/marketplace", icon: ShoppingBag },
     { name: "Blog", path: "/blog", icon: BookOpen },
-    { name: "AR/VR", path: "/ARVR", icon: ScanEye },
     { name: "Contact", path: "/contact", icon: Mail },
   ];
 
@@ -42,7 +48,8 @@ const Navigation = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-1">
-            {navItems.map((item) => (
+            {/* Main navigation items */}
+            {mainNavItems.map((item) => (
               <Link key={item.name} to={item.path}>
                 <Button variant="ghost" className="hover:bg-primary/10 hover:text-primary transition-colors">
                   {item.icon && <item.icon className="w-4 h-4 mr-2" />}
@@ -50,12 +57,42 @@ const Navigation = () => {
                 </Button>
               </Link>
             ))}
+            
+            {/* Others dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="hover:bg-primary/10 hover:text-primary transition-colors group">
+                  <MoreHorizontal className="w-4 h-4 mr-2" />
+                  Others
+                  <ChevronDown className="w-3 h-3 ml-1 transition-transform group-data-[state=open]:rotate-180" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48 bg-background/95 backdrop-blur-md border border-border shadow-lg">
+                {othersItems.map((item) => (
+                  <DropdownMenuItem key={item.name} asChild>
+                    <Link to={item.path} className="flex items-center w-full hover:bg-primary/10 hover:text-primary transition-colors">
+                      {item.icon && <item.icon className="w-4 h-4 mr-2" />}
+                      {item.name}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
             {/* Desktop Auth Section */}
             <div className="flex items-center gap-2 ml-4">
               {user ? (
                 <>
+                  {userRole === 'volunteer' && (
+                    <Button variant="outline" size="sm" onClick={() => navigate('/volunteer-dashboard')}>
+                      <Shield className="h-4 w-4 mr-2" />
+                      Dashboard
+                    </Button>
+                  )}
+                  <Button variant="outline" size="sm" onClick={() => navigate('/about-me')}>
+                    <User className="h-4 w-4 mr-2" />
+                    About Me
+                  </Button>
                   <div className="flex items-center gap-2 text-sm px-3">
-                    <User className="h-4 w-4" />
                     <span className="text-muted-foreground">
                       {userRole === 'volunteer' ? 'Heritage Guardian' : 'Heritage Explorer'}
                     </span>
@@ -96,7 +133,8 @@ const Navigation = () => {
         }`}>
           <div className="py-4 border-t border-border bg-background/95 backdrop-blur-md">
             <div className="flex flex-col space-y-1">
-              {navItems.map((item, index) => (
+              {/* Main navigation items */}
+              {mainNavItems.map((item, index) => (
                 <Link 
                   key={item.name} 
                   to={item.path} 
@@ -105,6 +143,30 @@ const Navigation = () => {
                   className="animate-slide-in"
                 >
                   <Button variant="ghost" className="w-full justify-start hover:bg-primary/10 hover:text-primary transition-all duration-200 py-3">
+                    {item.icon && <item.icon className="w-4 h-4 mr-3" />}
+                    <span className="text-sm font-medium">{item.name}</span>
+                  </Button>
+                </Link>
+              ))}
+              
+              {/* Others section header */}
+              <div className="px-4 py-2 mt-2">
+                <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                  <MoreHorizontal className="w-4 h-4" />
+                  Others
+                </div>
+              </div>
+              
+              {/* Others items */}
+              {othersItems.map((item, index) => (
+                <Link 
+                  key={item.name} 
+                  to={item.path} 
+                  onClick={() => setIsOpen(false)}
+                  style={{ animationDelay: `${(mainNavItems.length + index) * 50}ms` }}
+                  className="animate-slide-in"
+                >
+                  <Button variant="ghost" className="w-full justify-start hover:bg-primary/10 hover:text-primary transition-all duration-200 py-3 ml-4">
                     {item.icon && <item.icon className="w-4 h-4 mr-3" />}
                     <span className="text-sm font-medium">{item.name}</span>
                   </Button>
@@ -120,7 +182,27 @@ const Navigation = () => {
                         {userRole === 'volunteer' ? 'Heritage Guardian' : 'Heritage Explorer'}
                       </span>
                     </div>
-                    <div className="px-2">
+                    <div className="px-2 space-y-2">
+                      {userRole === 'volunteer' && (
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => { navigate('/volunteer-dashboard'); setIsOpen(false); }} 
+                          className="w-full py-3 border-primary/20 hover:bg-primary/10 hover:text-primary"
+                        >
+                          <Shield className="h-4 w-4 mr-2" />
+                          Volunteer Dashboard
+                        </Button>
+                      )}
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => { navigate('/about-me'); setIsOpen(false); }} 
+                        className="w-full py-3 border-primary/20 hover:bg-primary/10 hover:text-primary"
+                      >
+                        <User className="h-4 w-4 mr-2" />
+                        About Me
+                      </Button>
                       <Button 
                         variant="outline" 
                         size="sm" 

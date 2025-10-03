@@ -60,10 +60,22 @@ export const useAuth = () => {
         .maybeSingle();
 
       if (!profileResponse.error && profileResponse.data) {
-        // Determine role from bio or set default
-        const role: UserRole = profileResponse.data.bio?.includes('Heritage') ? 'volunteer' : 'tourist';
+        // Use the role from the database, fallback to tourist if not set
+        const dbRole = profileResponse.data.role;
+        const role: UserRole = (dbRole === 'volunteer' || dbRole === 'tourist') ? dbRole : 'tourist';
         setUserRole(role);
         setUserProfile({ ...profileResponse.data, role });
+      } else {
+        // If no profile exists, create one with default role
+        const { error: createError } = await supabase.from('profiles').insert({
+          id: userId,
+          role: 'tourist'
+        });
+        
+        if (!createError) {
+          setUserRole('tourist');
+          setUserProfile({ id: userId, role: 'tourist' } as HeritageUser);
+        }
       }
     } catch (err) {
       console.error('Error fetching user data:', err);

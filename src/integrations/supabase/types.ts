@@ -294,6 +294,7 @@ export type Database = {
           location: string | null
           interests: string[]
           bio: string | null
+          role: string | null
         }
         Insert: {
           id: string
@@ -305,6 +306,7 @@ export type Database = {
           location?: string | null
           interests?: string[]
           bio?: string | null
+          role?: string | null
         }
         Update: {
           id?: string
@@ -316,6 +318,7 @@ export type Database = {
           location?: string | null
           interests?: string[]
           bio?: string | null
+          role?: string | null
         }
         Relationships: [
           {
