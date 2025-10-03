@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import Footer from '@/components/Footer';
+import { Footer } from '@/components/layout';
 import { Shield, Eye, Cookie, Users, Lock, Mail, Phone, MapPin } from 'lucide-react';
 
 const PrivacyPolicy = () => {

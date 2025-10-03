@@ -19,7 +19,7 @@ import {
   Users,
   Palette
 } from 'lucide-react';
-import { QuestService } from '@/services/questService';
+import { QuestService } from '@/services/game';
 import { Quest } from '@/types/game';
 
 interface QuestLogProps {

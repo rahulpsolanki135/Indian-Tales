@@ -7,11 +7,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { MapPin, Search, Heart, Share2, Calendar, Star, Users, Award, Info, Eye, Trophy, Compass, Gift, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
-import Navigation from "@/components/Navigation";
-import Footer from "@/components/Footer";
-import { QuestService } from "@/services/questService";
-import { CollectionService } from "@/services/collectionService";
-import { CharacterService } from "@/services/characterService";
+import { Navigation, Footer } from "@/components/layout";
+import { QuestService } from "@/services/game";
+import { CollectionService } from "@/services/api";
+import { CharacterService } from "@/services/game";
 import { Quest, HeritageStamp } from "@/types/game";
 
 interface HeritageSite {

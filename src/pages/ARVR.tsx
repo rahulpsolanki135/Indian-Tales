@@ -5,7 +5,7 @@ import { ScanEye, Smartphone, Headphones, Globe, Camera, MapPin, Calendar, Star,
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
-import Cities from "@/components/Cities";
+import { Cities } from "@/components/heritage";
 
 const ARVR = () => {
   const navigate = useNavigate();

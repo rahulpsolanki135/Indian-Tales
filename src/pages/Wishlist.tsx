@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import Navigation from "@/components/Navigation";
-import Footer from "@/components/Footer";
+import { Navigation, Footer } from "@/components/layout";
 import {
   Heart,
   ShoppingCart,

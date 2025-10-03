@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { VolunteerService } from '@/services/api';
 import { Link, useNavigate } from "react-router-dom";
 import { Menu, X, MapPin, Calendar, Camera, ShoppingBag, BookOpen, Mail, User, LogOut, ScanEye, Shield, ChevronDown, MoreHorizontal, Gamepad2, ShoppingCart, Heart, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,6 @@ import { useWishlist } from "@/contexts/WishlistContext";
 import { useTranslation } from 'react-i18next';
 import { supportedLanguages } from '@/i18n';
 import VolunteerApplicationDialog from "@/components/volunteer/VolunteerApplicationDialog";
-import { VolunteerService } from "@/services/volunteerService";
 import { useToast } from "@/hooks/use-toast";
 
 const Navigation = () => {

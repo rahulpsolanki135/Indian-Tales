@@ -1,5 +1,5 @@
-import Navigation from '../components/Navigation';
-import Footer from '../components/Footer';
+import { Navigation } from '../components/layout';
+import { Footer } from '../components/layout';
 import './Map.css';
 
 const Map = () => {

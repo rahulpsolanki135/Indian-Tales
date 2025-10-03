@@ -18,19 +18,38 @@ import {
   Plus,
   Minus
 } from 'lucide-react';
-import { CharacterService } from '@/services/characterService';
+import { CharacterService } from '@/services/game';
 import { CharacterProfile, AvatarStyle, AvatarItem, SkillPoints } from '@/types/game';
 
 interface CharacterProfileComponentProps {
   userId: string;
 }
 
+interface CharacterStats {
+  level: number;
+  totalXP: number;
+  questsCompleted: number;
+  achievementsUnlocked: number;
+  gameTime: number;
+}
+
+interface SkillTreeInfo {
+  skills: Array<{
+    id: string;
+    name: string;
+    level: number;
+    maxLevel: number;
+    description: string;
+  }>;
+  availablePoints: number;
+}
+
 const CharacterProfileComponent: React.FC<CharacterProfileComponentProps> = ({ userId }) => {
   const [profile, setProfile] = useState<CharacterProfile | null>(null);
-  const [stats, setStats] = useState<any>(null);
+  const [stats, setStats] = useState<CharacterStats | null>(null);
   const [availableStyles, setAvailableStyles] = useState<AvatarStyle[]>([]);
   const [availableItems, setAvailableItems] = useState<AvatarItem[]>([]);
-  const [skillTreeInfo, setSkillTreeInfo] = useState<any>(null);
+  const [skillTreeInfo, setSkillTreeInfo] = useState<SkillTreeInfo | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

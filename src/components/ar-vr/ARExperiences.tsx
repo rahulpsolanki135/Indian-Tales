@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,14 +23,16 @@ import {
   Pause,
   RefreshCw
 } from 'lucide-react';
-import { ARService } from '@/services/arService';
+import { ARService } from '@/services/api';
 import { ARExperience } from '@/types/game';
+import { useToast } from '@/hooks/use-toast';
 
 interface ARExperiencesProps {
   userId: string;
 }
 
 const ARExperiences: React.FC<ARExperiencesProps> = ({ userId }) => {
+  const { toast } = useToast();
   const [treasureHunts, setTreasureHunts] = useState<ARExperience[]>([]);
   const [monumentBuilders, setMonumentBuilders] = useState<ARExperience[]>([]);
   const [festivalSims, setFestivalSims] = useState<ARExperience[]>([]);
@@ -39,13 +41,7 @@ const ARExperiences: React.FC<ARExperiencesProps> = ({ userId }) => {
   const [loading, setLoading] = useState(true);
   const [activeExperience, setActiveExperience] = useState<ARExperience | null>(null);
 
-  useEffect(() => {
-    loadARData();
-    checkDeviceSupport();
-    getCurrentLocation();
-  }, [userId]);
-
-  const loadARData = async () => {
+  const loadARData = useCallback(async () => {
     try {
       setLoading(true);
       
@@ -69,7 +65,13 @@ const ARExperiences: React.FC<ARExperiencesProps> = ({ userId }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId, userLocation]);
+
+  useEffect(() => {
+    loadARData();
+    checkDeviceSupport();
+    getCurrentLocation();
+  }, [loadARData]);
 
   const checkDeviceSupport = async () => {
     try {
@@ -99,9 +101,32 @@ const ARExperiences: React.FC<ARExperiencesProps> = ({ userId }) => {
 
   const handleStartTreasureHunt = async (huntId: string) => {
     try {
-      const experience = await ARService.startTreasureHunt(userId, huntId);
-      if (experience) {
-        setActiveExperience(experience);
+      if (!userLocation) {
+        toast({ title: "Location Required", description: "Location access is required for treasure hunts" });
+        return;
+      }
+      const geoLocation = {
+        latitude: userLocation.lat,
+        longitude: userLocation.lng,
+        lat: userLocation.lat,
+        lng: userLocation.lng,
+        radius: 100
+      };
+      const experience = await ARService.startTreasureHunt(userId, huntId, geoLocation);
+      if (experience.started) {
+        // Create a compatible AR experience object
+        const arExperience: ARExperience = {
+          id: huntId,
+          type: 'treasure_hunt',
+          name: 'Treasure Hunt',
+          description: 'AR treasure hunting experience',
+          isActive: true,
+          difficultyLevel: 1,
+          requirements: [],
+          rewards: [],
+          status: 'active'
+        };
+        setActiveExperience(arExperience);
       }
     } catch (error) {
       console.error('Error starting treasure hunt:', error);
@@ -111,8 +136,20 @@ const ARExperiences: React.FC<ARExperiencesProps> = ({ userId }) => {
   const handleStartMonumentBuilder = async (builderId: string) => {
     try {
       const experience = await ARService.startMonumentBuilder(userId, builderId);
-      if (experience) {
-        setActiveExperience(experience);
+      if (experience.started) {
+        // Create a compatible AR experience object
+        const arExperience: ARExperience = {
+          id: builderId,
+          type: 'monument_builder',
+          name: 'Monument Builder',
+          description: 'AR monument building experience',
+          isActive: true,
+          difficultyLevel: 1,
+          requirements: [],
+          rewards: [],
+          status: 'in_progress'
+        };
+        setActiveExperience(arExperience);
       }
     } catch (error) {
       console.error('Error starting monument builder:', error);
@@ -122,8 +159,20 @@ const ARExperiences: React.FC<ARExperiencesProps> = ({ userId }) => {
   const handleJoinFestivalSimulation = async (festivalId: string) => {
     try {
       const experience = await ARService.joinFestivalSimulation(userId, festivalId);
-      if (experience) {
-        setActiveExperience(experience);
+      if (experience.joined) {
+        // Create a compatible AR experience object
+        const arExperience: ARExperience = {
+          id: festivalId,
+          type: 'festival_simulator',
+          name: 'Festival Simulation',
+          description: 'AR festival simulation experience',
+          isActive: true,
+          difficultyLevel: 1,
+          requirements: [],
+          rewards: [],
+          status: 'active'
+        };
+        setActiveExperience(arExperience);
       }
     } catch (error) {
       console.error('Error joining festival simulation:', error);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ import {
   Book,
   Sparkles
 } from 'lucide-react';
-import { CollectionService } from '@/services/collectionService';
+import { CollectionService } from '@/services/api';
 import { 
   HeritageStamp, 
   FestivalBadge, 
@@ -33,6 +33,20 @@ interface CollectionGalleryProps {
   userId: string;
 }
 
+interface CollectionStats {
+  totalItems: number;
+  rareItems: number;
+  completionRate: number;
+  favoriteCategory: string;
+  totalStamps: number;
+  totalBadges: number;
+  totalArtifacts: number;
+  totalRecipes: number;
+  totalScrolls: number;
+}
+
+type CollectionItem = Artifact | Recipe | StoryScroll | HeritageStamp;
+
 const CollectionGallery: React.FC<CollectionGalleryProps> = ({ userId }) => {
   const [collections, setCollections] = useState({
     heritageStamps: [] as HeritageStamp[],
@@ -41,17 +55,13 @@ const CollectionGallery: React.FC<CollectionGalleryProps> = ({ userId }) => {
     recipes: [] as Recipe[],
     storyScrolls: [] as StoryScroll[]
   });
-  const [stats, setStats] = useState<any>(null);
+  const [stats, setStats] = useState<CollectionStats | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRarity, setSelectedRarity] = useState<string>('all');
   const [loading, setLoading] = useState(true);
-  const [selectedItem, setSelectedItem] = useState<any>(null);
+  const [selectedItem, setSelectedItem] = useState<CollectionItem | null>(null);
 
-  useEffect(() => {
-    loadCollections();
-  }, [userId]);
-
-  const loadCollections = async () => {
+  const loadCollections = useCallback(async () => {
     try {
       setLoading(true);
       
@@ -78,22 +88,42 @@ const CollectionGallery: React.FC<CollectionGalleryProps> = ({ userId }) => {
         recipes,
         storyScrolls
       });
-      setStats(collectionStats);
+      // Transform collectionStats to match our interface
+      const transformedStats: CollectionStats = {
+        totalItems: (collectionStats as any).totalStamps + (collectionStats as any).totalBadges + (collectionStats as any).totalArtifacts + (collectionStats as any).totalRecipes + (collectionStats as any).totalScrolls,
+        rareItems: (collectionStats as any).rareItems,
+        completionRate: (collectionStats as any).completionPercentage,
+        favoriteCategory: 'heritage', // default
+        totalStamps: (collectionStats as any).totalStamps,
+        totalBadges: (collectionStats as any).totalBadges,
+        totalArtifacts: (collectionStats as any).totalArtifacts,
+        totalRecipes: (collectionStats as any).totalRecipes,
+        totalScrolls: (collectionStats as any).totalScrolls
+      };
+      setStats(transformedStats);
     } catch (error) {
       console.error('Error loading collections:', error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId]);
 
-  const filterItems = (items: any[], type: string) => {
+  useEffect(() => {
+    loadCollections();
+  }, [loadCollections]);
+
+  const filterItems = (items: CollectionItem[], type: string) => {
     return items.filter(item => {
-      const matchesSearch = searchTerm === '' || 
-        item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (item.description && item.description.toLowerCase().includes(searchTerm.toLowerCase())) ||
-        (item.location && item.location.toLowerCase().includes(searchTerm.toLowerCase()));
+      const itemName = (item as any).name || (item as any).title || '';
+      const itemDescription = (item as any).description || '';
+      const itemLocation = (item as any).location || (item as any).region || '';
       
-      const matchesRarity = selectedRarity === 'all' || item.rarity === selectedRarity;
+      const matchesSearch = searchTerm === '' || 
+        itemName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (itemDescription && itemDescription.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (itemLocation && itemLocation.toLowerCase().includes(searchTerm.toLowerCase()));
+      
+      const matchesRarity = selectedRarity === 'all' || (item as any).rarity === selectedRarity;
       
       return matchesSearch && matchesRarity;
     });
@@ -239,34 +269,36 @@ const CollectionGallery: React.FC<CollectionGalleryProps> = ({ userId }) => {
         {/* Heritage Stamps */}
         <TabsContent value="stamps" className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {filterItems(collections.heritageStamps, 'stamps').map((stamp) => (
-              <Dialog key={stamp.id}>
-                <DialogTrigger asChild>
-                  <Card className={`cursor-pointer hover:shadow-lg transition-shadow border-2 ${getRarityColor(stamp.rarity)}`}>
-                    <CardContent className="p-4">
-                      <div className="aspect-square bg-gradient-to-br from-orange-100 to-amber-100 rounded-lg mb-3 flex items-center justify-center">
-                        <Stamp className="w-12 h-12 text-orange-600" />
-                      </div>
-                      <h3 className="font-semibold text-sm mb-1">{stamp.name}</h3>
-                      <div className="flex items-center gap-1 text-xs text-gray-600 mb-2">
-                        <MapPin className="w-3 h-3" />
-                        {stamp.location}
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <Badge variant="outline" className={`text-xs ${getRarityColor(stamp.rarity)}`}>
-                          {stamp.rarity}
-                        </Badge>
-                        <div className="flex items-center gap-1 text-xs text-gray-500">
-                          <Calendar className="w-3 h-3" />
-                          {new Date(stamp.collectedAt).toLocaleDateString()}
+            {filterItems(collections.heritageStamps, 'stamps').map((item) => {
+              const stamp = item as any; // Type assertion for heritage stamps
+              return (
+                <Dialog key={stamp.id}>
+                  <DialogTrigger asChild>
+                    <Card className={`cursor-pointer hover:shadow-lg transition-shadow border-2 ${getRarityColor(stamp.rarity)}`}>
+                      <CardContent className="p-4">
+                        <div className="aspect-square bg-gradient-to-br from-orange-100 to-amber-100 rounded-lg mb-3 flex items-center justify-center">
+                          <Stamp className="w-12 h-12 text-orange-600" />
                         </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>{stamp.name}</DialogTitle>
+                        <h3 className="font-semibold text-sm mb-1">{stamp.name}</h3>
+                        <div className="flex items-center gap-1 text-xs text-gray-600 mb-2">
+                          <MapPin className="w-3 h-3" />
+                          {stamp.location}
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <Badge variant="outline" className={`text-xs ${getRarityColor(stamp.rarity)}`}>
+                            {stamp.rarity}
+                          </Badge>
+                          <div className="flex items-center gap-1 text-xs text-gray-500">
+                            <Calendar className="w-3 h-3" />
+                            {stamp.collectedAt ? new Date(stamp.collectedAt).toLocaleDateString() : 'Unknown'}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>{stamp.name}</DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4">
                     <div className="aspect-video bg-gradient-to-br from-orange-100 to-amber-100 rounded-lg flex items-center justify-center">
@@ -285,14 +317,15 @@ const CollectionGallery: React.FC<CollectionGalleryProps> = ({ userId }) => {
                           <span className="font-medium">Historical Period:</span> {stamp.historicalPeriod}
                         </div>
                         <div>
-                          <span className="font-medium">Collected:</span> {new Date(stamp.collectedAt).toLocaleDateString()}
+                          <span className="font-medium">Collected:</span> {stamp.collectedAt ? new Date(stamp.collectedAt).toLocaleDateString() : 'Unknown'}
                         </div>
                       </div>
                     </div>
                   </div>
                 </DialogContent>
-              </Dialog>
-            ))}
+                </Dialog>
+              );
+            })}
           </div>
         </TabsContent>
 

@@ -1,6 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
-import Navigation from "@/components/Navigation";
-import Footer from "@/components/Footer";
+import { Navigation, Footer } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -8,9 +7,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { QuestService } from "@/services/questService";
-import { CollectionService } from "@/services/collectionService";
-import { CharacterService } from "@/services/characterService";
+import { QuestService } from "@/services/game/questService";
+import { CollectionService } from "@/services/api/collectionService";
+import { CharacterService } from "@/services/game/characterService";
 import { Quest, FestivalBadge } from "@/types/game";
 import { useNavigate } from "react-router-dom";
 import { 

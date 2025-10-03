@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import Footer from '@/components/Footer';
+import { Footer } from '@/components/layout';
 import { FileText, Users, Shield, AlertTriangle, Scale, Gavel, Mail, Phone, MapPin } from 'lucide-react';
 
 const TermsOfService = () => {

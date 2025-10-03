@@ -1,10 +1,10 @@
 import { useState } from "react";
+import { VolunteerService } from '@/services/api';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import VolunteerApplicationForm, { VolunteerApplicationData } from "./VolunteerApplicationForm";
-import { VolunteerService } from "@/services/volunteerService";
 import { Shield, CheckCircle, AlertCircle, Clock } from "lucide-react";
 
 interface VolunteerApplicationDialogProps {

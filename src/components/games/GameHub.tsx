@@ -21,15 +21,15 @@ import {
 import GameDashboard from './GameDashboard';
 import QuestLog from './QuestLog';
 import CharacterProfile from './CharacterProfile';
-import CollectionGallery from './CollectionGallery';
+import { CollectionGallery } from '@/components/gallery';
 import MultiplayerHub from './MultiplayerHub';
 import GameLeaderboard from './GameLeaderboard';
-import ARExperiencesSimple from './ARExperiencesSimple';
+import { ARExperiencesSimple } from '@/components/ar-vr';
 
 // Import services for quick stats
-import { QuestService } from '@/services/questService';
-import { CharacterService } from '@/services/characterService';
-import { CollectionService } from '@/services/collectionService';
+import { QuestService } from '@/services/game';
+import { CharacterService } from '@/services/game';
+import { CollectionService } from '@/services/api';
 
 interface GameHubProps {
   userId?: string;

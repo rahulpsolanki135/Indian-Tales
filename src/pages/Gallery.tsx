@@ -1,6 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
-import Navigation from "@/components/Navigation";
-import Footer from "@/components/Footer";
+import { Navigation, Footer } from "@/components/layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,9 +12,9 @@ import {
 } from "@/components/ui/dialog";
 import { Camera, Filter, Search, Share2, Sparkles, Trophy, Gift, Compass, Eye, Bookmark } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { QuestService } from "@/services/questService";
-import { CollectionService } from "@/services/collectionService";
-import { CharacterService } from "@/services/characterService";
+import { QuestService } from "@/services/game";
+import { CollectionService } from "@/services/api";
+import { CharacterService } from "@/services/game";
 import { Artifact, StoryScroll } from "@/types/game";
 import { useNavigate } from "react-router-dom";
 

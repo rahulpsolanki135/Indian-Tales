@@ -1,5 +1,4 @@
-import Navigation from '../components/Navigation';
-import Footer from '../components/Footer';
+import { Navigation, Footer } from '../components/layout';
 import { BookOpen, Sparkles, ArrowRight, Heart, User, Calendar, Clock, Share2 } from 'lucide-react';
 
 interface Story {

@@ -17,10 +17,10 @@ import {
   Award,
   TrendingUp
 } from 'lucide-react';
-import { CharacterService } from '@/services/characterService';
-import { QuestService } from '@/services/questService';
-import { CollectionService } from '@/services/collectionService';
-import { MultiplayerService } from '@/services/multiplayerService';
+import { CharacterService } from '@/services/game';
+import { QuestService } from '@/services/game';
+import { CollectionService } from '@/services/api';
+import { MultiplayerService } from '@/services/game';
 
 interface GameDashboardProps {
   userId: string;

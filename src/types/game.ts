@@ -227,11 +227,35 @@ export interface ARExperience {
   rewards: QuestReward[];
   isActive: boolean;
   difficultyLevel: number;
+  
+  // Common properties
+  status?: 'active' | 'locked' | 'completed' | 'in_progress';
+  region?: string;
+  difficulty?: 'easy' | 'medium' | 'hard';
+  
+  // Treasure Hunt specific properties
+  treasuresFound?: number;
+  totalTreasures?: number;
+  
+  // Monument Builder specific properties
+  monumentName?: string;
+  historicalPeriod?: string;
+  completedComponents?: number;
+  totalComponents?: number;
+  
+  // Festival Simulator specific properties
+  festivalName?: string;
+  duration?: number;
+  currentParticipants?: number;
+  maxParticipants?: number;
+  activities?: string[];
 }
 
 export interface GeolocationCoordinates {
   latitude: number;
   longitude: number;
+  lat: number; // alias for latitude
+  lng: number; // alias for longitude
   radius: number; // in meters
 }
 

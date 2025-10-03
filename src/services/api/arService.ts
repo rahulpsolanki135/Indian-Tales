@@ -314,6 +314,34 @@ export class ARService {
   }
 
   // Monument Builder specific methods
+  static async startMonumentBuilder(
+    userId: string, 
+    experienceId: string
+  ): Promise<{
+    started: boolean;
+    blueprint?: any;
+    components?: any[];
+  }> {
+    const experience = this.arExperiences.get(experienceId);
+    if (!experience || experience.type !== 'monument_builder') {
+      return { started: false };
+    }
+
+    // Initialize progress for this user if not exists
+    if (!this.userARProgress.has(userId)) {
+      this.userARProgress.set(userId, new Map());
+    }
+    
+    const userProgress = this.userARProgress.get(userId)!;
+    userProgress.set(experienceId, 0);
+
+    return {
+      started: true,
+      blueprint: await this.getMonumentBlueprint(experienceId),
+      components: []
+    };
+  }
+
   static async getMonumentBlueprint(experienceId: string): Promise<{
     blueprint?: {
       components: Array<{

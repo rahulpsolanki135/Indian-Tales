@@ -14,7 +14,7 @@ import {
   CheckCircle,
   RefreshCw
 } from 'lucide-react';
-import { ARService } from '@/services/arService';
+import { ARService } from '@/services/api';
 import { ARExperience } from '@/types/game';
 
 interface ARExperiencesSimpleProps {

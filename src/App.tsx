@@ -1,8 +1,7 @@
-import Navigation from "./components/Navigation"; // Import Navigation component
-import ProtectedRoute from "./components/ProtectedRoute"; // Import Protected Route component
-import { Toaster } from "@/components/ui/toaster";
+import { Navigation } from "./components/layout"; // Import Navigation component
+import { ProtectedRoute } from "./components/auth"; // Import Protected Route component
+import { Toaster, TooltipProvider } from "@/components";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { CartProvider } from "@/contexts/CartContext";
@@ -29,9 +28,9 @@ import TestDashboard from "./pages/TestDashboard"; // Import test dashboard
 import PrivacyPolicy from "./pages/PrivacyPolicy"; // Import Privacy Policy page
 import TermsOfService from "./pages/TermsOfService"; // Import Terms of Service page
 import AboutUsPage from "./pages/AboutUsPage"; // Import About Us page
-import SupabaseConnectionTest from "./components/SupabaseConnectionTest"; // Import test component
+import { SupabaseConnectionTest } from "./components/testing"; // Import test component
 import Map from "./pages/Map"; // Import Map page
-import GameHub from "./components/GameHub"; // Import Game Hub
+import { GameHub } from "./components/games"; // Import Game Hub
 
 const queryClient = new QueryClient();
 

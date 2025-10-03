@@ -24,8 +24,8 @@ import {
   UserPlus,
   Settings
 } from 'lucide-react';
-import { MultiplayerService } from '@/services/multiplayerService';
-import { CharacterService } from '@/services/characterService';
+import { MultiplayerService } from '@/services/game';
+import { CharacterService } from '@/services/game';
 import { 
   HeritageDuel, 
   CoopExpedition, 
