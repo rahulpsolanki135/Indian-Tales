@@ -1,36 +1,38 @@
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 
 const heroSlides = [
   {
     id: 1,
-    title: "Discover India's Timeless Heritage",
-    subtitle: "Experience 5000 years of rich cultural legacy",
+    title: "Discover India's Living Heritage",
+    subtitle: "Journey through 5000 years of cultural magnificence and timeless traditions",
     image: "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=1920&q=80" // Taj Mahal
   },
   {
     id: 2,
-    title: "Celebrate Vibrant Festivals",
-    subtitle: "Join the colors, traditions, and joy of India",
+    title: "Celebrate Sacred Festivals",
+    subtitle: "Experience the divine colors, ancient rituals, and spiritual joy of India",
     image: "https://images.unsplash.com/photo-1558431382-27e303142255?w=1920&q=80" // Holi
   },
   {
     id: 3,
-    title: "Explore Magnificent Architecture",
-    subtitle: "From ancient temples to grand forts",
+    title: "Marvel at Architectural Wonders",
+    subtitle: "From magnificent temples to majestic palaces and historic monuments",
     image: "https://images.unsplash.com/photo-1609920658906-8223bd289001?w=1920&q=80" // Indian architecture
   },
   {
     id: 4,
-    title: "Support Traditional Artisans",
-    subtitle: "Preserve crafts passed through generations",
+    title: "Preserve Ancient Craftsmanship",
+    subtitle: "Support master artisans keeping millennia-old traditions alive",
     image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1920&q=80" // Crafts
   }
 ];
 
 const Hero = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -75,10 +77,19 @@ const Hero = () => {
                 {slide.subtitle}
               </p>
               <div className="flex flex-wrap gap-4">
-                <Button size="lg" className="hero-gradient text-white shadow-lg hover:shadow-[var(--shadow-glow)]">
-                  Explore Now
+                <Button 
+                  size="lg" 
+                  className="hero-gradient text-white shadow-lg hover:shadow-[var(--shadow-glow)]"
+                  onClick={() => navigate('/states')}
+                >
+                  Explore Heritage
                 </Button>
-                <Button size="lg" variant="outline" className="bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20">
+                <Button 
+                  size="lg" 
+                  variant="outline" 
+                  className="bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20"
+                  onClick={() => navigate('/ARVR')}
+                >
                   Virtual Tours
                 </Button>
               </div>

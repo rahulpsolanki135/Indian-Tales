@@ -5,49 +5,6 @@ import { ScanEye, Smartphone, Headphones, Globe, Camera, MapPin, Calendar, Star 
 import Cities from "@/components/Cities";
 
 const ARVR = () => {
-  const arExperiences = [
-    {
-      id: 1,
-      title: "Taj Mahal Virtual Tour",
-      description: "Experience the magnificent Taj Mahal in 360° virtual reality with historical narration.",
-      category: "Heritage Site",
-      rating: 4.8,
-      duration: "15 mins",
-      image: "/placeholder.svg",
-      features: ["360° View", "Audio Guide", "Historical Facts"]
-    },
-    {
-      id: 2,
-      title: "Holi Festival AR Experience",
-      description: "Immerse yourself in the colorful celebration of Holi with augmented reality.",
-      category: "Festival",
-      rating: 4.6,
-      duration: "10 mins",
-      image: "/placeholder.svg",
-      features: ["AR Filters", "Interactive Elements", "Cultural Context"]
-    },
-    {
-      id: 3,
-      title: "Rajasthan Palace Walk",
-      description: "Take a virtual walk through the grand palaces of Rajasthan.",
-      category: "Architecture",
-      rating: 4.9,
-      duration: "20 mins",
-      image: "/placeholder.svg",
-      features: ["VR Walkthrough", "Historical Timeline", "Expert Commentary"]
-    },
-    {
-      id: 4,
-      title: "Traditional Dance AR",
-      description: "Learn traditional Indian dance forms through augmented reality guidance.",
-      category: "Culture",
-      rating: 4.7,
-      duration: "25 mins",
-      image: "/placeholder.svg",
-      features: ["Motion Tracking", "Step by Step", "Cultural Background"]
-    }
-  ];
-
   const features = [
     {
       icon: ScanEye,
@@ -117,70 +74,6 @@ const ARVR = () => {
                 <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
                 <p className="text-muted-foreground">{feature.description}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* AR/VR Experiences Grid */}
-      <div className="py-16 px-4 bg-muted/30">
-        <div className="container mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">Featured Experiences</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Discover India's heritage through our curated collection of immersive AR and VR experiences.
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {arExperiences.map((experience) => (
-              <Card key={experience.id} className="group hover:shadow-lg transition-all duration-300 overflow-hidden">
-                <div className="relative">
-                  <img 
-                    src={experience.image} 
-                    alt={experience.title}
-                    className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <Badge className="absolute top-3 left-3 bg-primary/90">
-                    {experience.category}
-                  </Badge>
-                  <div className="absolute top-3 right-3 bg-black/70 text-white px-2 py-1 rounded text-sm flex items-center gap-1">
-                    <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                    {experience.rating}
-                  </div>
-                </div>
-                
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between mb-2">
-                    <CardTitle className="text-lg line-clamp-1">{experience.title}</CardTitle>
-                  </div>
-                  <CardDescription className="line-clamp-2">
-                    {experience.description}
-                  </CardDescription>
-                </CardHeader>
-                
-                <CardContent className="pt-0">
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
-                    <div className="flex items-center gap-1">
-                      <Calendar className="w-4 h-4" />
-                      {experience.duration}
-                    </div>
-                  </div>
-                  
-                  <div className="flex flex-wrap gap-1 mb-4">
-                    {experience.features.map((feature, idx) => (
-                      <Badge key={idx} variant="secondary" className="text-xs">
-                        {feature}
-                      </Badge>
-                    ))}
-                  </div>
-                  
-                  <Button className="w-full group-hover:bg-primary/90 transition-colors">
-                    <ScanEye className="w-4 h-4 mr-2" />
-                    Launch Experience
-                  </Button>
-                </CardContent>
-              </Card>
             ))}
           </div>
         </div>

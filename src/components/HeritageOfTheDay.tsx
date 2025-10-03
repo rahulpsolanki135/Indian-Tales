@@ -1,10 +1,13 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MapPin, Calendar, Award } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const HeritageOfTheDay = () => {
+  const navigate = useNavigate();
+
   return (
-    <section className="section-padding bg-muted/30">
+    <section className="section-padding bg-gradient-to-br from-amber-50 to-orange-100">
       <div className="container mx-auto">
         <div className="text-center mb-12 animate-fade-in">
           <div className="inline-flex items-center gap-2 bg-accent/10 text-accent px-4 py-2 rounded-full mb-4">
@@ -68,10 +71,17 @@ const HeritageOfTheDay = () => {
                 </div>
 
                 <div className="flex gap-3">
-                  <Button className="hero-gradient text-white">
+                  <Button 
+                    className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
+                    onClick={() => navigate('/ARVR')}
+                  >
                     Take Virtual Tour
                   </Button>
-                  <Button variant="outline">
+                  <Button 
+                    variant="outline" 
+                    className="border-orange-300 text-orange-700 hover:bg-orange-50"
+                    onClick={() => navigate('/heritage')}
+                  >
                     Learn More
                   </Button>
                 </div>
