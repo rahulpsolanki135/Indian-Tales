@@ -20,7 +20,7 @@ const featuredStories: Story[] = [
     id: 1,
     title: "The Vibrant Art of Madhubani Painting: A Journey Through Bihar's Heritage",
     summary: "Explore the intricate world of Madhubani painting, where every stroke tells a story of tradition, mythology, and the rich cultural heritage of Bihar. From its origins in ancient times to its modern revival, discover how this folk art continues to captivate hearts worldwide.",
-    image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&h=600&fit=crop",
+    image: "https://th.bing.com/th/id/OIP.4LeoGbHeFZnVIBhi_wlZrAHaEh?w=304&h=186&c=7&r=0&o=7&cb=12&dpr=1.8&pid=1.7&rm=3",
     author: "Priya Sharma",
     date: "Nov 15, 2024",
     readTime: "8 min read",
@@ -32,7 +32,7 @@ const featuredStories: Story[] = [
     id: 2,
     title: "Folk Music Traditions of India's Tribal Communities",
     summary: "Discover the soulful sounds and instruments that define the music of India's diverse tribes. From the haunting melodies of the Baul singers to the rhythmic beats of tribal drums, explore how music serves as the heartbeat of indigenous communities.",
-    image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&h=600&fit=crop",
+    image: "https://th.bing.com/th/id/OIP.nzl30hMtwmGs4yPC_I8ctQHaDm?w=342&h=170&c=7&r=0&o=7&cb=12&dpr=1.8&pid=1.7&rm=3",
     author: "Dr. Rajesh Kumar",
     date: "Nov 10, 2024",
     readTime: "12 min read",
@@ -44,7 +44,7 @@ const featuredStories: Story[] = [
     id: 3,
     title: "The Spirit of the Dandiya Dance and Its Cultural Roots",
     summary: "Learn about the vibrant Dandiya dance and its origins in Gujarat's folk culture. Dive into the stories behind the colorful sticks, the traditional costumes, and the festival celebrations that bring communities together in joyous harmony.",
-    image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=800&h=600&fit=crop",
+    image: "https://th.bing.com/th/id/OIP.AJqat2vM9h_baSxDwEieiwHaE8?w=267&h=180&c=7&r=0&o=7&cb=12&dpr=1.8&pid=1.7&rm=3",
     author: "Meera Patel",
     date: "Nov 5, 2024",
     readTime: "6 min read",
@@ -56,7 +56,7 @@ const featuredStories: Story[] = [
     id: 4,
     title: "Ancient Ayurvedic Wisdom: Traditional Medicine Practices of India",
     summary: "Journey through the ancient science of Ayurveda and discover how traditional Indian medicine continues to heal and inspire wellness practices worldwide. Explore the profound connection between nature, mind, and body in this holistic healing system.",
-    image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&h=600&fit=crop",
+    image: "https://th.bing.com/th/id/OIP.4Sc8vc9CDWni16R5-A1B0AHaEc?w=305&h=183&c=7&r=0&o=7&cb=12&dpr=1.8&pid=1.7&rm=3",
     author: "Dr. Anita Verma",
     date: "Oct 28, 2024",
     readTime: "10 min read",
@@ -68,7 +68,7 @@ const featuredStories: Story[] = [
     id: 5,
     title: "The Intricate Art of Indian Handloom Weaving",
     summary: "Discover the timeless craft of handloom weaving that has been passed down through generations. From the silk weavers of Varanasi to the cotton artisans of Bengal, explore how these skilled craftspeople keep India's textile heritage alive.",
-    image: "https://images.unsplash.com/photo-1630736193776-d76d5e2b9e01?w=800&h=600&fit=crop",
+    image: "https://th.bing.com/th/id/OIP.AtmEJgjC0hcyimidJtqgPgHaEA?w=289&h=180&c=7&r=0&o=7&cb=12&dpr=1.8&pid=1.7&rm=3",
     author: "Kavita Singh",
     date: "Oct 20, 2024",
     readTime: "9 min read",
@@ -80,7 +80,7 @@ const featuredStories: Story[] = [
     id: 6,
     title: "Temple Architecture: Divine Geometry and Sacred Spaces",
     summary: "Explore the magnificent temple architecture of India, where every pillar, carving, and dome represents centuries of spiritual devotion and architectural mastery. Discover the sacred geometry and symbolic meanings behind these divine structures.",
-    image: "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=800&h=600&fit=crop",
+    image: "https://th.bing.com/th/id/OIP.5hNNc1O1vzOxnwQWuTYAJAAAAA?w=179&h=182&c=7&r=0&o=7&cb=12&dpr=1.8&pid=1.7&rm=3",
     author: "Prof. Suresh Pillai",
     date: "Oct 15, 2024",
     readTime: "11 min read",
@@ -92,7 +92,7 @@ const featuredStories: Story[] = [
     id: 7,
     title: "The Graceful World of Indian Classical Dance: Bharatanatyam's Sacred Journey",
     summary: "Step into the divine realm of Bharatanatyam, where every gesture speaks a language of devotion and every movement tells stories of gods and goddesses. Discover how this ancient dance form from Tamil Nadu continues to enchant audiences with its perfect blend of spirituality, artistry, and cultural expression.",
-    image: "https://images.unsplash.com/photo-1594736797933-d0fce7d6b9b0?w=800&h=600&fit=crop",
+    image: "https://th.bing.com/th/id/OIP.rx0L5owm6dOIo4XU806ucgHaFY?w=186&h=135&c=7&r=0&o=7&cb=12&dpr=1.8&pid=1.7&rm=3",
     author: "Lakshmi Devi",
     date: "Dec 2, 2024",
     readTime: "9 min read",
@@ -160,6 +160,8 @@ const Blog = () => {
                       <img
                         src={story.image}
                         alt={story.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                       <div className="absolute top-4 left-4">
@@ -239,6 +241,8 @@ const Blog = () => {
                       <img
                         src={story.image}
                         alt={story.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                       <div className="absolute top-3 left-3">

@@ -27,6 +27,7 @@ const Navigation = () => {
     { key: 'gallery', path: '/gallery', icon: Camera },
     { key: 'marketplace', path: '/marketplace', icon: ShoppingBag },
     { key: 'blog', path: '/blog', icon: BookOpen },
+    { key: 'map', path: '/map', icon: MapPin },
     { key: 'about', path: '/about-me', icon: User, requireAuth: true },
     { key: 'contact', path: '/contact', icon: Mail },
   ];

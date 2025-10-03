@@ -19,6 +19,7 @@ import ARVR from "./pages/ARVR";  // Import AR/VR page component
 import VolunteerDashboard from "./pages/VolunteerDashboard"; // Import Volunteer Dashboard
 import AboutMe from "./pages/AboutMe"; // Import About Me page
 import SupabaseConnectionTest from "./components/SupabaseConnectionTest"; // Import test component
+import Map from "./pages/Map"; // Import Map page
 
 const queryClient = new QueryClient();
 
@@ -43,6 +44,7 @@ const App = () => (
           <Route path="/ARVR" element={<ARVR />} />  {/* AR/VR route added here */}
           <Route path="/volunteer-dashboard" element={<VolunteerDashboard />} />  {/* Volunteer Dashboard route */}
           <Route path="/about-me" element={<AboutMe />} />  {/* About Me route */}
+          <Route path="/map" element={<Map />} />  {/* Map route */}
           <Route path="/test" element={<SupabaseConnectionTest />} />  {/* Test route */}
           <Route path="*" element={<NotFound />} />
         </Routes>

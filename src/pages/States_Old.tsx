@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -496,16 +496,8 @@ const States = () => {
               Showing {totalVisibleStates} of {enhancedStates.length} locations
             </div>
           </div>
-                      : "border-slate-600 text-slate-300 hover:bg-slate-700"
-                  }`}
-                >
-                  <BookmarkPlus className="w-4 h-4 mr-2" />
-                  Favorites ({favorites.length})
-                </Button>
-              </div>
-            </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
               {ZONE_FILTERS.map(zone => (
                 <Button
                   key={zone}
@@ -854,8 +846,8 @@ const States = () => {
         </div>
       </div>
 
-      {/* State Details Dialog */}
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        {/* State Details Dialog */}
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden bg-slate-800 border-slate-700">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold text-white flex flex-wrap items-center gap-3">
@@ -1017,7 +1009,7 @@ const States = () => {
             </ScrollArea>
           )}
         </DialogContent>
-      </Dialog>
+        </Dialog>
 
       <Footer />
     </div>
