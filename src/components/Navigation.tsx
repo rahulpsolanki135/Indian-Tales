@@ -23,13 +23,13 @@ const Navigation = () => {
     { key: 'home', path: '/', icon: null },
     { key: 'states', path: '/states', icon: MapPin },
     { key: 'festivals', path: '/festivals', icon: Calendar },
-    { key: 'heritage', path: '/heritage', icon: Camera },
     { key: 'arvr', path: '/ARVR', icon: ScanEye, requireAuth: true },
     { key: 'game', path: '/game', icon: Gamepad2, requireAuth: true }, // Game Hub navigation
   ];
 
   // Items that go in the "Others" dropdown
   const othersItems = [
+    { key: 'heritage', path: '/heritage', icon: Camera },
     { key: 'gallery', path: '/gallery', icon: Camera },
     { key: 'marketplace', path: '/marketplace', icon: ShoppingBag, requireAuth: true },
     { key: 'cart', path: '/cart', icon: ShoppingCart, badge: itemCount, requireAuth: true },
@@ -56,7 +56,7 @@ const Navigation = () => {
             </div>
             <div className="flex flex-col">
               <span className="font-bold text-lg text-foreground leading-none">INDIAN TALES</span>
-              <span className="text-xs text-muted-foreground leading-none ">    Cultural Heritage</span>
+              <span className="text-xs text-muted-foreground leading-none ">   Cultural Heritage</span>
             </div>
           </Link>
 
