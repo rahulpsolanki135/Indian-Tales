@@ -1,22 +1,59 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, X, MapPin, Calendar, Camera, ShoppingBag, BookOpen, Mail, User, LogOut, ScanEye, Shield, ChevronDown, MoreHorizontal, Gamepad2, ShoppingCart, Heart } from "lucide-react";
+import { Menu, X, MapPin, Calendar, Camera, ShoppingBag, BookOpen, Mail, User, LogOut, ScanEye, Shield, ChevronDown, MoreHorizontal, Gamepad2, ShoppingCart, Heart, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { useTranslation } from 'react-i18next';
 import { supportedLanguages } from '@/i18n';
+import VolunteerApplicationDialog from "@/components/volunteer/VolunteerApplicationDialog";
+import { VolunteerService } from "@/services/volunteerService";
+import { useToast } from "@/hooks/use-toast";
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { user, userRole, signOut } = useAuth();
+  const [showVolunteerDialog, setShowVolunteerDialog] = useState(false);
+  const [canApplyForVolunteer, setCanApplyForVolunteer] = useState(false);
+  const { user, userRole, signOut, refreshUserData } = useAuth();
   const { itemCount } = useCart();
   const { itemCount: wishlistCount } = useWishlist();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  const { toast } = useToast();
+
+  // Check if user can apply for volunteer status
+  useEffect(() => {
+    const checkVolunteerEligibility = async () => {
+      if (user && userRole !== 'volunteer') {
+        try {
+          const { canApply } = await VolunteerService.canUserApply(user.id);
+          setCanApplyForVolunteer(canApply);
+        } catch (error) {
+          console.error('Error checking volunteer eligibility:', error);
+        }
+      } else {
+        setCanApplyForVolunteer(false);
+      }
+    };
+
+    checkVolunteerEligibility();
+  }, [user, userRole]);
+
+  const handleVolunteerApplication = () => {
+    if (!user) {
+      toast({
+        title: "Login Required",
+        description: "Please log in to apply for volunteer status.",
+        variant: "destructive",
+      });
+      navigate('/auth');
+      return;
+    }
+    setShowVolunteerDialog(true);
+  };
 
   // Main navigation items
   const mainNavItems = [
@@ -199,10 +236,44 @@ const Navigation = () => {
                       {userRole === 'volunteer' ? t('roles.guardian') : t('roles.explorer')}
                     </span>
                   </div>
-                  <Button variant="outline" size="sm" onClick={signOut}>
-                    <LogOut className="h-4 w-4 mr-2" />
-                    {t('nav.logout')}
-                  </Button>
+                  
+                  {/* Volunteer Application Button */}
+                  {canApplyForVolunteer && userRole !== 'volunteer' && (
+                    <Button 
+                      variant="default" 
+                      size="sm" 
+                      onClick={handleVolunteerApplication}
+                      className="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-300"
+                    >
+                      <UserPlus className="h-4 w-4 mr-2" />
+                      Become Volunteer
+                    </Button>
+                  )}
+                  
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" size="sm">
+                        <User className="h-4 w-4 mr-2" />
+                        Profile
+                        <ChevronDown className="h-3 w-3 ml-1" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-48">
+                      {!canApplyForVolunteer && userRole !== 'volunteer' && (
+                        <>
+                          <DropdownMenuItem onClick={handleVolunteerApplication}>
+                            <UserPlus className="h-4 w-4 mr-2" />
+                            Become Volunteer
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                        </>
+                      )}
+                      <DropdownMenuItem onClick={signOut}>
+                        <LogOut className="h-4 w-4 mr-2" />
+                        {t('nav.logout')}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </>
               ) : (
                 <Button variant="default" size="sm" onClick={() => navigate('/auth')}>
@@ -368,6 +439,19 @@ const Navigation = () => {
                       </span>
                     </div>
                     <div className="px-2 space-y-2">
+                      {/* Mobile Volunteer Application Button */}
+                      {canApplyForVolunteer && userRole !== 'volunteer' && (
+                        <Button 
+                          variant="default" 
+                          size="sm" 
+                          onClick={() => { handleVolunteerApplication(); setIsOpen(false); }} 
+                          className="w-full py-3 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white"
+                        >
+                          <UserPlus className="h-4 w-4 mr-2" />
+                          Become Heritage Guardian
+                        </Button>
+                      )}
+                      
                       <Button 
                         variant="outline" 
                         size="sm" 
@@ -397,6 +481,23 @@ const Navigation = () => {
           </div>
         </div>
       </div>
+      
+      {/* Volunteer Application Dialog */}
+      <VolunteerApplicationDialog
+        open={showVolunteerDialog}
+        onOpenChange={(open) => {
+          setShowVolunteerDialog(open);
+          // Refresh volunteer eligibility and user data after closing dialog
+          if (!open && user) {
+            setTimeout(() => {
+              refreshUserData?.(); // Refresh user role from database
+              VolunteerService.canUserApply(user.id).then(({ canApply }) => {
+                setCanApplyForVolunteer(canApply);
+              });
+            }, 500); // Small delay to ensure state updates
+          }
+        }}
+      />
     </nav>
   );
 };

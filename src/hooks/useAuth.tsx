@@ -90,6 +90,12 @@ export const useAuth = () => {
     setUserProfile(null);
   };
 
+  const refreshUserData = async () => {
+    if (user) {
+      await fetchUserData(user.id);
+    }
+  };
+
   const isTourist = () => userRole === 'tourist';
   const isVolunteer = () => userRole === 'volunteer';
 
@@ -102,6 +108,7 @@ export const useAuth = () => {
     userRole, 
     userProfile,
     signOut,
+    refreshUserData,
     isTourist,
     isVolunteer,
     hasRole
