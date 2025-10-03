@@ -128,6 +128,19 @@ const Navigation = () => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48 bg-background/95 backdrop-blur-md border border-border shadow-lg">
+                {/* Volunteer Application Option */}
+                {user && canApplyForVolunteer && userRole !== 'volunteer' && (
+                  <>
+                    <DropdownMenuItem onClick={handleVolunteerApplication} className="hover:bg-primary/10 hover:text-primary transition-colors">
+                      <div className="flex items-center">
+                        <UserPlus className="w-4 h-4 mr-2" />
+                        Become Volunteer
+                      </div>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                  </>
+                )}
+                
                 {othersItems.map((item) => {
                   // Skip volunteer dashboard if user is not a volunteer
                   if (item.requireRole === 'volunteer' && userRole !== 'volunteer') return null;
@@ -237,43 +250,10 @@ const Navigation = () => {
                     </span>
                   </div>
                   
-                  {/* Volunteer Application Button */}
-                  {canApplyForVolunteer && userRole !== 'volunteer' && (
-                    <Button 
-                      variant="default" 
-                      size="sm" 
-                      onClick={handleVolunteerApplication}
-                      className="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-300"
-                    >
-                      <UserPlus className="h-4 w-4 mr-2" />
-                      Become Volunteer
-                    </Button>
-                  )}
-                  
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="outline" size="sm">
-                        <User className="h-4 w-4 mr-2" />
-                        Profile
-                        <ChevronDown className="h-3 w-3 ml-1" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48">
-                      {!canApplyForVolunteer && userRole !== 'volunteer' && (
-                        <>
-                          <DropdownMenuItem onClick={handleVolunteerApplication}>
-                            <UserPlus className="h-4 w-4 mr-2" />
-                            Become Volunteer
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                        </>
-                      )}
-                      <DropdownMenuItem onClick={signOut}>
-                        <LogOut className="h-4 w-4 mr-2" />
-                        {t('nav.logout')}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <Button variant="outline" size="sm" onClick={signOut}>
+                    <LogOut className="h-4 w-4 mr-2" />
+                    {t('nav.logout')}
+                  </Button>
                 </>
               ) : (
                 <Button variant="default" size="sm" onClick={() => navigate('/auth')}>
@@ -382,6 +362,23 @@ const Navigation = () => {
                   </Link>
                 );
               })}
+              
+              {/* Volunteer application option in mobile - Show under Others */}
+              {user && canApplyForVolunteer && userRole !== 'volunteer' && (
+                <div className="animate-slide-in" style={{ animationDelay: `${(mainNavItems.length + othersItems.length) * 50}ms` }}>
+                  <Button 
+                    variant="ghost" 
+                    className="w-full justify-start hover:bg-green-50 hover:text-green-700 transition-all duration-200 py-3 ml-4 border-l-2 border-green-500"
+                    onClick={() => {
+                      handleVolunteerApplication();
+                      setIsOpen(false);
+                    }}
+                  >
+                    <UserPlus className="w-4 h-4 mr-3" />
+                    <span className="text-sm font-medium">Become Volunteer</span>
+                  </Button>
+                </div>
+              )}
               
               {/* Mobile Language Switcher */}
               <div className="pt-4 mt-4 border-t border-border/50">
