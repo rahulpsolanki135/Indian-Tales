@@ -93,32 +93,67 @@ const Navigation = () => {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {/* Language Switcher */}
+            {/* Enhanced Language Switcher */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="ml-2 flex items-center gap-2 hover:bg-primary/10 hover:text-primary">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-                    <path d="M4 5h7"></path>
-                    <path d="M9 3v2c0 4.418 -2.239 8 -5 8"></path>
-                    <path d="M5 9c0 2.144 2.952 3.908 6.7 4"></path>
-                    <path d="M12 20l4 -9l4 9"></path>
-                    <path d="M19.1 18h-6.2"></path>
-                  </svg>
-                  <span className="text-sm">{i18n.language.toUpperCase()}</span>
-                  <ChevronDown className="w-3 h-3" />
+                <Button variant="ghost" className="ml-2 flex items-center gap-2 hover:bg-primary/10 hover:text-primary transition-all duration-200 px-3 py-2 rounded-lg">
+                  <div className="flex items-center gap-2">
+                    <div className="w-5 h-5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 flex items-center justify-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+                        <path d="M4 5h7"></path>
+                        <path d="M9 3v2c0 4.418 -2.239 8 -5 8"></path>
+                        <path d="M5 9c0 2.144 2.952 3.908 6.7 4"></path>
+                        <path d="M12 20l4 -9l4 9"></path>
+                        <path d="M19.1 18h-6.2"></path>
+                      </svg>
+                    </div>
+                    <span className="text-sm font-medium">
+                      {supportedLanguages.find(lang => lang.code === i18n.language)?.native || i18n.language.toUpperCase()}
+                    </span>
+                  </div>
+                  <ChevronDown className="w-3 h-3 transition-transform duration-200 group-data-[state=open]:rotate-180" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-40 bg-background/95 backdrop-blur-md border border-border shadow-lg">
-                {supportedLanguages.map(lang => (
-                  <DropdownMenuItem
-                    key={lang.code}
-                    className="flex items-center justify-between cursor-pointer"
-                    onClick={() => i18n.changeLanguage(lang.code)}
-                  >
-                    <span>{lang.native}</span>
-                    {i18n.language === lang.code && <span className="text-primary text-xs">✓</span>}
-                  </DropdownMenuItem>
-                ))}
+              <DropdownMenuContent align="end" className="w-56 bg-background/95 backdrop-blur-md border border-border shadow-xl rounded-lg p-2">
+                <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide border-b border-border/50 mb-1">
+                  Choose Language
+                </div>
+                <div className="grid grid-cols-1 gap-1 max-h-64 overflow-y-auto">
+                  {supportedLanguages.map((lang) => {
+                    const isActive = i18n.language === lang.code;
+                    return (
+                      <DropdownMenuItem
+                        key={lang.code}
+                        className={`flex items-center justify-between cursor-pointer px-3 py-2.5 rounded-md transition-all duration-200 hover:bg-primary/10 hover:text-primary ${
+                          isActive ? 'bg-primary/5 text-primary border border-primary/20' : ''
+                        }`}
+                        onClick={() => i18n.changeLanguage(lang.code)}
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className={`w-2 h-2 rounded-full ${isActive ? 'bg-primary' : 'bg-muted-foreground/30'}`} />
+                          <div className="flex flex-col">
+                            <span className="font-medium text-sm">{lang.native}</span>
+                            <span className="text-xs text-muted-foreground">{lang.label}</span>
+                          </div>
+                        </div>
+                        {isActive && (
+                          <div className="flex items-center">
+                            <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
+                              <svg className="w-3 h-3 text-primary" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                              </svg>
+                            </div>
+                          </div>
+                        )}
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </div>
+                <div className="px-2 py-1.5 mt-1 pt-2 border-t border-border/50">
+                  <div className="text-xs text-muted-foreground text-center">
+                    🇮🇳 Indian Heritage • {supportedLanguages.length} Languages
+                  </div>
+                </div>
               </DropdownMenuContent>
             </DropdownMenu>
 
@@ -215,6 +250,52 @@ const Navigation = () => {
                   </Link>
                 );
               })}
+              
+              {/* Mobile Language Switcher */}
+              <div className="pt-4 mt-4 border-t border-border/50">
+                <div className="px-4 py-2">
+                  <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground mb-3">
+                    <div className="w-4 h-4 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 flex items-center justify-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+                        <path d="M4 5h7"></path>
+                        <path d="M9 3v2c0 4.418 -2.239 8 -5 8"></path>
+                        <path d="M5 9c0 2.144 2.952 3.908 6.7 4"></path>
+                        <path d="M12 20l4 -9l4 9"></path>
+                        <path d="M19.1 18h-6.2"></path>
+                      </svg>
+                    </div>
+                    Language / भाषा
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto">
+                    {supportedLanguages.slice(0, 8).map((lang) => {
+                      const isActive = i18n.language === lang.code;
+                      return (
+                        <button
+                          key={lang.code}
+                          onClick={() => i18n.changeLanguage(lang.code)}
+                          className={`flex items-center gap-2 px-3 py-2 rounded-md text-left transition-all duration-200 ${
+                            isActive 
+                              ? 'bg-primary/10 text-primary border border-primary/20' 
+                              : 'hover:bg-muted/50 text-muted-foreground hover:text-foreground'
+                          }`}
+                        >
+                          <div className={`w-2 h-2 rounded-full ${isActive ? 'bg-primary' : 'bg-muted-foreground/30'}`} />
+                          <div>
+                            <div className="text-xs font-medium">{lang.native}</div>
+                            <div className="text-xs opacity-60">{lang.code.toUpperCase()}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {supportedLanguages.length > 8 && (
+                    <div className="text-xs text-muted-foreground text-center mt-2 py-1">
+                      +{supportedLanguages.length - 8} more languages available
+                    </div>
+                  )}
+                </div>
+              </div>
+              
               {/* Mobile Auth Section */}
               <div className="pt-4 mt-4 border-t border-border/50">
                 {user ? (
