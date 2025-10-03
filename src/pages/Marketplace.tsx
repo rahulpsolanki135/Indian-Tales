@@ -18,7 +18,10 @@ import {
   MapPin,
   Layers,
   CheckCircle,
-  Send
+  Send,
+  ShoppingCart,
+  Plus,
+  Minus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +29,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useCart } from "@/contexts/CartContext";
+import { useWishlist } from "@/contexts/WishlistContext";
 
 interface ProductCategory {
   id: number;
@@ -341,11 +346,14 @@ const Marketplace = () => {
   const priceFilters = PRICE_FILTERS;
   const stats = STATS;
 
+  // Context hooks
+  const { addToCart, isInCart, getItemQuantity, updateQuantity, removeFromCart } = useCart();
+  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
+
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | "All">("All");
   const [selectedPriceFilter, setSelectedPriceFilter] = useState<PriceFilterId>("all");
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
-  const [favorites, setFavorites] = useState<string[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<MarketplaceProduct | null>(null);
   const [notifyEmail, setNotifyEmail] = useState("");
   const [notifyError, setNotifyError] = useState("");
@@ -376,7 +384,7 @@ const Marketplace = () => {
       const matchesCategory =
         selectedCategoryId === "All" || product.categoryId === selectedCategoryId;
 
-      const matchesFavorites = !showFavoritesOnly || favorites.includes(product.id);
+      const matchesFavorites = !showFavoritesOnly || isInWishlist(product.id);
 
       const matchesPrice = !priceFilter
         ? true
@@ -385,12 +393,36 @@ const Marketplace = () => {
 
       return matchesSearch && matchesCategory && matchesPrice && matchesFavorites;
     });
-  }, [favorites, marketplaceProducts, priceFilter, searchTerm, selectedCategoryId, showFavoritesOnly]);
+  }, [isInWishlist, marketplaceProducts, priceFilter, searchTerm, selectedCategoryId, showFavoritesOnly]);
 
-  const handleToggleFavorite = (productId: string) => {
-    setFavorites(prev =>
-      prev.includes(productId) ? prev.filter(id => id !== productId) : [...prev, productId]
-    );
+  const handleToggleWishlist = (product: MarketplaceProduct) => {
+    if (isInWishlist(product.id)) {
+      removeFromWishlist(product.id);
+    } else {
+      addToWishlist({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        priceLabel: product.priceLabel,
+        image: product.image,
+        artisan: product.artisan,
+        state: product.state,
+        categoryName: product.categoryName,
+        rating: product.rating
+      });
+    }
+  };
+
+  const handleAddToCart = (product: MarketplaceProduct) => {
+    addToCart({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      priceLabel: product.priceLabel,
+      image: product.image,
+      artisan: product.artisan,
+      state: product.state
+    });
   };
 
   const handleNotifySubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -476,17 +508,17 @@ const Marketplace = () => {
             </div>
 
             <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">
-              Celebrate Indian Craftsmanship
+              Indian Artisan Marketplace
             </h1>
 
             <p className="text-xl md:text-2xl text-gray-600 max-w-4xl mx-auto mb-8 leading-relaxed">
-              Discover authentic handcrafted treasures from India's most skilled artisans. Every wishlist you create
+              Shop authentic handcrafted treasures from India's most skilled artisans. Every purchase
               supports traditional craft communities and keeps centuries-old techniques alive.
             </p>
 
             <div className="flex flex-wrap justify-center gap-4 mb-12">
               <div className="bg-white/70 backdrop-blur-sm px-6 py-3 rounded-full shadow-lg">
-                <span className="text-orange-600 font-semibold">✨ Launching Soon</span>
+                <span className="text-orange-600 font-semibold">🛒 Shop Now</span>
               </div>
               <div className="bg-white/70 backdrop-blur-sm px-6 py-3 rounded-full shadow-lg">
                 <span className="text-green-600 font-semibold">🌱 Direct from Artisans</span>
@@ -547,66 +579,21 @@ const Marketplace = () => {
             ))}
           </div>
 
-          {/* Product Categories */}
-          <div className="mb-16">
-            <h2 className="text-4xl font-bold text-center mb-4 text-gray-900">Artisan Categories</h2>
-            <p className="text-lg text-gray-600 text-center mb-12 max-w-2xl mx-auto">
-              Explore our diverse collection of traditional crafts, each representing generations of artistic heritage.
-              Use the categories below to guide your wishlist.
-            </p>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {productCategories.map(category => (
-                <div
-                  key={category.id}
-                  className="bg-white/90 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 group"
-                >
-                  <div className="h-48 bg-gradient-to-br from-orange-100 to-amber-100 flex items-center justify-center text-6xl group-hover:scale-110 transition-transform duration-300">
-                    {category.icon}
-                  </div>
-
-                  <div className="p-6">
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-xl font-bold text-gray-900">{category.name}</h3>
-                      <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                        <span className="text-sm font-semibold text-gray-700">{category.rating}</span>
-                      </div>
-                    </div>
-
-                    <p className="text-gray-600 mb-4 text-sm leading-relaxed">{category.description}</p>
-
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-gray-500">Price Range:</span>
-                        <span className="font-semibold text-orange-600">{category.price}</span>
-                      </div>
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-gray-500">Available:</span>
-                        <span className="font-semibold text-green-600">{category.artisans}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Featured Collection */}
+          {/* Product Collection */}
           <section className="mb-16">
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
               <div>
-                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">Curated Collection</h2>
+                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">Authentic Indian Crafts</h2>
                 <p className="text-gray-600">
-                  Filter by craft form, budget, or artisan to build a wish list that speaks to your style.
+                  Browse, shop, and add to cart your favorite handcrafted treasures from master artisans.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
                 <span className="inline-flex items-center gap-1">
-                  <Heart className="w-4 h-4 text-rose-500" /> {favorites.length} saved
+                  <Heart className="w-4 h-4 text-rose-500" /> Wishlist
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <ShoppingBag className="w-4 h-4 text-orange-500" /> {filteredProducts.length} ready to wishlist
+                  <ShoppingBag className="w-4 h-4 text-orange-500" /> {filteredProducts.length} products
                 </span>
               </div>
             </div>
@@ -683,7 +670,7 @@ const Marketplace = () => {
                       : "border-gray-200 text-gray-600 hover:bg-rose-50"
                   }`}
                 >
-                  <Heart className="w-4 h-4 mr-2" /> My wishlist
+                  <Heart className="w-4 h-4 mr-2" /> Wishlist only
                 </Button>
               </div>
 
@@ -711,12 +698,12 @@ const Marketplace = () => {
                       <Button
                         type="button"
                         variant="ghost"
-                        onClick={() => handleToggleFavorite(product.id)}
+                        onClick={() => handleToggleWishlist(product)}
                         className={`absolute top-3 right-3 rounded-full bg-white/90 hover:bg-white ${
-                          favorites.includes(product.id) ? "text-rose-500" : "text-gray-600"
+                          isInWishlist(product.id) ? "text-rose-500" : "text-gray-600"
                         }`}
                       >
-                        <Heart className={`w-5 h-5 ${favorites.includes(product.id) ? 'fill-current' : ''}`} />
+                        <Heart className={`w-5 h-5 ${isInWishlist(product.id) ? 'fill-current' : ''}`} />
                       </Button>
                     </div>
 
@@ -754,27 +741,65 @@ const Marketplace = () => {
                         </Badge>
                       </div>
 
-                      <div className="flex items-center justify-between gap-3">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => handleToggleFavorite(product.id)}
-                          className={`flex-1 border-orange-200 ${
-                            favorites.includes(product.id)
-                              ? "bg-rose-50 text-rose-600"
-                              : "hover:bg-orange-50 text-orange-600"
-                          }`}
-                        >
-                          <BookmarkPlus className="w-4 h-4 mr-2" />
-                          {favorites.includes(product.id) ? "Saved" : "Save"}
-                        </Button>
-                        <Button
-                          type="button"
-                          className="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 text-white"
-                          onClick={() => setSelectedProduct(product)}
-                        >
-                          Quick view
-                        </Button>
+                      <div className="space-y-3">
+                        {isInCart(product.id) ? (
+                          <div className="flex items-center justify-between border border-orange-200 rounded-lg px-3 py-2">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => updateQuantity(product.id, getItemQuantity(product.id) - 1)}
+                              className="h-8 w-8 p-0 text-orange-600"
+                            >
+                              <Minus className="w-4 h-4" />
+                            </Button>
+                            <span className="text-sm font-semibold text-gray-900">
+                              {getItemQuantity(product.id)} in cart
+                            </span>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => updateQuantity(product.id, getItemQuantity(product.id) + 1)}
+                              className="h-8 w-8 p-0 text-orange-600"
+                            >
+                              <Plus className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button
+                            type="button"
+                            onClick={() => handleAddToCart(product)}
+                            className="w-full bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:from-orange-600 hover:to-amber-600"
+                          >
+                            <ShoppingCart className="w-4 h-4 mr-2" />
+                            Add to Cart
+                          </Button>
+                        )}
+                        
+                        <div className="flex gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => handleToggleWishlist(product)}
+                            className={`flex-1 border-orange-200 ${
+                              isInWishlist(product.id)
+                                ? "bg-rose-50 text-rose-600 border-rose-200"
+                                : "hover:bg-orange-50 text-orange-600"
+                            }`}
+                          >
+                            <Heart className={`w-4 h-4 mr-2 ${isInWishlist(product.id) ? 'fill-current' : ''}`} />
+                            {isInWishlist(product.id) ? "Saved" : "Wishlist"}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="flex-1 border-gray-200 hover:bg-gray-50"
+                            onClick={() => setSelectedProduct(product)}
+                          >
+                            Quick view
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -967,7 +992,8 @@ const Marketplace = () => {
                         {selectedProduct.categoryName}
                       </Badge>
                       {selectedProduct.isLimited && <Badge className="bg-rose-500/90 text-white">Limited release</Badge>}
-                      {favorites.includes(selectedProduct.id) && <Badge className="bg-rose-100 text-rose-600">In wishlist</Badge>}
+                      {isInWishlist(selectedProduct.id) && <Badge className="bg-rose-100 text-rose-600">In wishlist</Badge>}
+                      {isInCart(selectedProduct.id) && <Badge className="bg-orange-100 text-orange-600">In cart ({getItemQuantity(selectedProduct.id)})</Badge>}
                     </div>
 
                     <p className="text-gray-600 text-sm leading-relaxed">{selectedProduct.description}</p>
@@ -996,17 +1022,59 @@ const Marketplace = () => {
                     </div>
 
                     <div className="flex flex-col gap-3">
-                      <Button
-                        type="button"
-                        className="bg-gradient-to-r from-orange-500 to-amber-500 text-white"
-                        onClick={() => handleToggleFavorite(selectedProduct.id)}
-                      >
-                        {favorites.includes(selectedProduct.id) ? "Remove from wishlist" : "Add to wishlist"}
-                      </Button>
+                      {isInCart(selectedProduct.id) ? (
+                        <div className="flex items-center justify-between border border-orange-200 rounded-lg px-3 py-2 bg-orange-50">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => updateQuantity(selectedProduct.id, getItemQuantity(selectedProduct.id) - 1)}
+                            className="h-8 w-8 p-0 text-orange-600"
+                          >
+                            <Minus className="w-4 h-4" />
+                          </Button>
+                          <span className="text-sm font-semibold text-gray-900">
+                            {getItemQuantity(selectedProduct.id)} in cart
+                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => updateQuantity(selectedProduct.id, getItemQuantity(selectedProduct.id) + 1)}
+                            className="h-8 w-8 p-0 text-orange-600"
+                          >
+                            <Plus className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <Button
+                          type="button"
+                          className="bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:from-orange-600 hover:to-amber-600"
+                          onClick={() => handleAddToCart(selectedProduct)}
+                        >
+                          <ShoppingCart className="w-4 h-4 mr-2" />
+                          Add to Cart - {selectedProduct.priceLabel}
+                        </Button>
+                      )}
+                      
                       <Button
                         type="button"
                         variant="outline"
-                        className="border-orange-200 text-orange-600 hover:bg-orange-50"
+                        className={`border-rose-200 ${
+                          isInWishlist(selectedProduct.id)
+                            ? "bg-rose-50 text-rose-600"
+                            : "text-rose-600 hover:bg-rose-50"
+                        }`}
+                        onClick={() => handleToggleWishlist(selectedProduct)}
+                      >
+                        <Heart className={`w-4 h-4 mr-2 ${isInWishlist(selectedProduct.id) ? 'fill-current' : ''}`} />
+                        {isInWishlist(selectedProduct.id) ? "Remove from wishlist" : "Add to wishlist"}
+                      </Button>
+                      
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="border-gray-200 text-gray-600 hover:bg-gray-50"
                         onClick={() => setSelectedProduct(null)}
                       >
                         Close

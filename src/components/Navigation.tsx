@@ -1,15 +1,20 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, X, MapPin, Calendar, Camera, ShoppingBag, BookOpen, Mail, User, LogOut, ScanEye, Shield, ChevronDown, MoreHorizontal, Gamepad2 } from "lucide-react";
+import { Menu, X, MapPin, Calendar, Camera, ShoppingBag, BookOpen, Mail, User, LogOut, ScanEye, Shield, ChevronDown, MoreHorizontal, Gamepad2, ShoppingCart, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/useAuth";
+import { useCart } from "@/contexts/CartContext";
+import { useWishlist } from "@/contexts/WishlistContext";
 import { useTranslation } from 'react-i18next';
 import { supportedLanguages } from '@/i18n';
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { user, userRole, signOut } = useAuth();
+  const { itemCount } = useCart();
+  const { itemCount: wishlistCount } = useWishlist();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
 
@@ -27,6 +32,8 @@ const Navigation = () => {
   const othersItems = [
     { key: 'gallery', path: '/gallery', icon: Camera },
     { key: 'marketplace', path: '/marketplace', icon: ShoppingBag },
+    { key: 'cart', path: '/cart', icon: ShoppingCart, badge: itemCount },
+    { key: 'wishlist', path: '/wishlist', icon: Heart, badge: wishlistCount },
     { key: 'blog', path: '/blog', icon: BookOpen },
     { key: 'map', path: '/map', icon: MapPin },
     { key: 'about', path: '/about-me', icon: User, requireAuth: true },
@@ -83,9 +90,21 @@ const Navigation = () => {
                   
                   return (
                     <DropdownMenuItem key={item.key} asChild>
-                      <Link to={item.path} className="flex items-center w-full hover:bg-primary/10 hover:text-primary transition-colors">
-                        {item.icon && <item.icon className="w-4 h-4 mr-2" />}
-                        {item.key === 'volunteer_dashboard' ? t('nav.dashboard') : t(`nav.${item.key}`)}
+                      <Link to={item.path} className="flex items-center justify-between w-full hover:bg-primary/10 hover:text-primary transition-colors">
+                        <div className="flex items-center">
+                          {item.icon && <item.icon className="w-4 h-4 mr-2" />}
+                          {item.key === 'volunteer_dashboard' ? t('nav.dashboard') : 
+                           item.key === 'cart' ? 'Cart' :
+                           item.key === 'wishlist' ? 'Wishlist' :
+                           t(`nav.${item.key}`)}
+                        </div>
+                        {item.badge && item.badge > 0 && (
+                          <Badge className={`h-5 w-5 p-0 text-xs ${
+                            item.key === 'wishlist' ? 'bg-rose-500 hover:bg-rose-500' : 'bg-orange-500 hover:bg-orange-500'
+                          }`}>
+                            {item.badge}
+                          </Badge>
+                        )}
                       </Link>
                     </DropdownMenuItem>
                   );
@@ -241,11 +260,23 @@ const Navigation = () => {
                     style={{ animationDelay: `${(mainNavItems.length + index) * 50}ms` }}
                     className="animate-slide-in"
                   >
-                    <Button variant="ghost" className="w-full justify-start hover:bg-primary/10 hover:text-primary transition-all duration-200 py-3 ml-4">
-                      {item.icon && <item.icon className="w-4 h-4 mr-3" />}
-                      <span className="text-sm font-medium">
-                        {item.key === 'volunteer_dashboard' ? t('nav.dashboard') : t(`nav.${item.key}`)}
-                      </span>
+                    <Button variant="ghost" className="w-full justify-between hover:bg-primary/10 hover:text-primary transition-all duration-200 py-3 ml-4">
+                      <div className="flex items-center">
+                        {item.icon && <item.icon className="w-4 h-4 mr-3" />}
+                        <span className="text-sm font-medium">
+                          {item.key === 'volunteer_dashboard' ? t('nav.dashboard') : 
+                           item.key === 'cart' ? 'Cart' :
+                           item.key === 'wishlist' ? 'Wishlist' :
+                           t(`nav.${item.key}`)}
+                        </span>
+                      </div>
+                      {item.badge && item.badge > 0 && (
+                        <Badge className={`h-5 w-5 p-0 text-xs ${
+                          item.key === 'wishlist' ? 'bg-rose-500 hover:bg-rose-500' : 'bg-orange-500 hover:bg-orange-500'
+                        }`}>
+                          {item.badge}
+                        </Badge>
+                      )}
                     </Button>
                   </Link>
                 );
