@@ -38,7 +38,11 @@ import {
   ArrowRight,
   X,
   TrendingUp,
-  Tag
+  Tag,
+  Palette,
+  Utensils,
+  Trophy,
+  Flag
 } from "lucide-react";
 
 // Custom CSS animations for enhanced UI effects
@@ -1015,29 +1019,35 @@ const Festivals = () => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12 animate-fade-in-up delay-300">
             <Button 
               size="lg" 
-              className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 group"
+              className="relative overflow-hidden bg-gradient-to-r from-primary via-primary/90 to-orange-500 hover:from-primary/90 hover:via-primary/80 hover:to-orange-600 shadow-lg hover:shadow-2xl hover:shadow-primary/25 transform hover:scale-105 transition-all duration-300 group px-8 py-3"
               onClick={() => {
                 const element = document.getElementById('festivals-grid');
                 element?.scrollIntoView({ behavior: 'smooth' });
               }}
             >
-              <Compass className="w-5 h-5 mr-2 group-hover:animate-spin" />
-              Explore Festivals
-              <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
+              <div className="relative flex items-center gap-2">
+                <PartyPopper className="w-5 h-5 group-hover:animate-bounce" />
+                <span className="font-semibold">Explore Festivals</span>
+                <Compass className="w-4 h-4 group-hover:animate-spin" />
+              </div>
             </Button>
             <Button 
               size="lg" 
               variant="outline"
-              className="border-2 hover:border-primary/50 hover:bg-primary/5 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 group backdrop-blur-sm"
+              className="relative overflow-hidden border-2 border-primary/30 hover:border-primary/60 hover:bg-primary/10 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 group backdrop-blur-sm px-8 py-3"
               onClick={() => {
                 toast({
-                  title: "Festival Calendar Coming Soon!",
-                  description: "Interactive calendar to plan your festival experiences.",
+                  title: "🎊 Festival Calendar Coming Soon!",
+                  description: "Interactive calendar to plan your festival experiences with AR previews.",
                 });
               }}
             >
-              <Eye className="w-5 h-5 mr-2 group-hover:animate-pulse" />
-              View Calendar
+              <div className="relative flex items-center gap-2">
+                <Calendar className="w-5 h-5 group-hover:animate-pulse" />
+                <span className="font-semibold">View Calendar</span>
+                <Eye className="w-4 h-4 group-hover:animate-pulse" />
+              </div>
             </Button>
           </div>
           
@@ -1500,11 +1510,11 @@ const Festivals = () => {
                       </div>
                     )}
                     
-                    {/* Favorite Badge */}
+                    {/* Enhanced Favorite Badge */}
                     {favorites.includes(festival.name) && (
                       <div className="absolute top-3 right-12 z-30">
-                        <div className="bg-red-500/20 backdrop-blur-sm rounded-full p-1.5 border border-red-500/30 shadow-lg">
-                          <BookmarkPlus className="w-3 h-3 text-red-400" />
+                        <div className="bg-gradient-to-r from-red-500/30 to-pink-500/20 backdrop-blur-sm rounded-full p-2 border border-red-500/40 shadow-lg animate-pulse">
+                          <Heart className="w-3 h-3 text-red-400 fill-current" />
                         </div>
                       </div>
                     )}
@@ -1538,51 +1548,79 @@ const Festivals = () => {
                         </p>
                       </div>
                       
-                      {/* Game Progress Indicators */}
-                      <div className="flex items-center gap-3 text-xs">
-                        {isBadgeCollected(festival.name) && (
-                          <div className="flex items-center gap-1 text-green-600">
-                            <PartyPopper className="w-3 h-3 fill-current" />
-                            <span>Badge Earned</span>
+                      {/* Enhanced Game Progress Indicators */}
+                      <div className="flex items-center justify-between gap-3 text-xs">
+                        <div className="flex items-center gap-3">
+                          {isBadgeCollected(festival.name) && (
+                            <div className="flex items-center gap-1 text-green-600 bg-green-500/10 px-2 py-1 rounded-full border border-green-500/20">
+                              <Trophy className="w-3 h-3 fill-current" />
+                              <span className="font-medium">Badge Earned</span>
+                            </div>
+                          )}
+                          <div className="flex items-center gap-1 text-blue-600 bg-blue-500/10 px-2 py-1 rounded-full border border-blue-500/20">
+                            <Sparkles className="w-3 h-3" />
+                            <span className="font-medium">+75 XP</span>
+                          </div>
+                        </div>
+                        {festival.category && (
+                          <div className="flex items-center gap-1 text-purple-600">
+                            {festival.category === "Religious" && <Heart className="w-3 h-3" />}
+                            {festival.category === "Harvest" && <Utensils className="w-3 h-3" />}
+                            {festival.category === "Regional" && <MapPin className="w-3 h-3" />}
+                            {festival.category === "National" && <Flag className="w-3 h-3" />}
+                            {festival.category === "Cultural" && <Palette className="w-3 h-3" />}
                           </div>
                         )}
-                        <div className="flex items-center gap-1 text-blue-600">
-                          <Sparkles className="w-3 h-3" />
-                          <span>+75 XP</span>
-                        </div>
                       </div>
 
-                      {/* Game Action Buttons */}
-                      <div className="space-y-2 pt-2">
+                      {/* Enhanced Game Action Buttons */}
+                      <div className="space-y-3 pt-3">
                         <Button
-                          className="w-full hero-gradient text-white text-sm"
+                          className="w-full relative overflow-hidden bg-gradient-to-r from-primary via-primary/90 to-orange-500 hover:from-primary/90 hover:via-primary/80 hover:to-orange-600 text-white text-sm font-semibold py-2.5 shadow-md hover:shadow-lg transition-all duration-300 group"
                           onClick={(e) => {
                             e.stopPropagation();
                             participateInFestival(festival);
                           }}
                         >
-                          <PartyPopper className="w-3 h-3 mr-2" />
-                          Join Celebration
+                          <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></div>
+                          <div className="relative flex items-center justify-center gap-2">
+                            <PartyPopper className="w-4 h-4 group-hover:animate-bounce" />
+                            <span>Join Celebration</span>
+                            <Sparkles className="w-3 h-3 group-hover:animate-pulse" />
+                          </div>
                         </Button>
                         
                         <div className="flex gap-2">
                           <Button
                             variant="outline"
                             size="sm"
-                            className="flex-1 text-xs"
+                            className={`flex-1 text-xs font-medium transition-all duration-300 ${
+                              isBadgeCollected(festival.name) 
+                                ? 'bg-green-500/10 border-green-500/30 text-green-600 hover:bg-green-500/20' 
+                                : 'border-primary/30 hover:border-primary/50 hover:bg-primary/10'
+                            }`}
                             onClick={(e) => {
                               e.stopPropagation();
                               collectFestivalBadge(festival);
                             }}
                             disabled={isBadgeCollected(festival.name)}
                           >
-                            <Gift className="w-3 h-3 mr-1" />
-                            {isBadgeCollected(festival.name) ? 'Earned' : 'Earn Badge'}
+                            {isBadgeCollected(festival.name) ? (
+                              <>
+                                <Trophy className="w-3 h-3 mr-1" />
+                                Earned
+                              </>
+                            ) : (
+                              <>
+                                <Gift className="w-3 h-3 mr-1" />
+                                Earn Badge
+                              </>
+                            )}
                           </Button>
                           <Button
                             variant="outline"
                             size="sm"
-                            className="flex-1 text-xs"
+                            className="flex-1 text-xs font-medium border-orange-500/30 hover:border-orange-500/50 hover:bg-orange-500/10 text-orange-600 transition-all duration-300"
                             onClick={(e) => {
                               e.stopPropagation();
                               startFestivalQuest(festival);
@@ -1714,13 +1752,15 @@ const Festivals = () => {
 
                 {selectedFestival.popularFoods && selectedFestival.popularFoods.length > 0 && (
                   <div className="space-y-4 p-6 bg-gradient-to-r from-orange-500/10 to-red-500/10 rounded-xl border border-orange-500/20">
-                    <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                      <div className="w-5 h-5 text-orange-400">🍽️</div>
-                      Traditional Foods
+                    <h3 className="text-lg font-semibold text-white flex items-center gap-3">
+                      <div className="p-2 bg-orange-500/20 rounded-full">
+                        <Utensils className="w-5 h-5 text-orange-400" />
+                      </div>
+                      Traditional Delicacies
                     </h3>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2 pl-11">
                       {selectedFestival.popularFoods.map((food, index) => (
-                        <Badge key={index} className="bg-gradient-to-r from-orange-500/20 to-red-500/20 text-orange-300 border-orange-500/30">
+                        <Badge key={index} className="bg-gradient-to-r from-orange-500/20 to-red-500/20 text-orange-300 border-orange-500/30 hover:scale-105 transition-transform duration-200 cursor-pointer">
                           {food}
                         </Badge>
                       ))}
@@ -1730,13 +1770,15 @@ const Festivals = () => {
 
                 {selectedFestival.colors && selectedFestival.colors.length > 0 && (
                   <div className="space-y-4 p-6 bg-gradient-to-r from-pink-500/10 to-purple-500/10 rounded-xl border border-pink-500/20">
-                    <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                      <div className="w-5 h-5 text-pink-400">🎨</div>
+                    <h3 className="text-lg font-semibold text-white flex items-center gap-3">
+                      <div className="p-2 bg-pink-500/20 rounded-full">
+                        <Palette className="w-5 h-5 text-pink-400" />
+                      </div>
                       Festival Colors
                     </h3>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2 pl-11">
                       {selectedFestival.colors.map((color, index) => (
-                        <Badge key={index} className="bg-gradient-to-r from-pink-500/20 to-purple-500/20 text-pink-300 border-pink-500/30">
+                        <Badge key={index} className="bg-gradient-to-r from-pink-500/20 to-purple-500/20 text-pink-300 border-pink-500/30 hover:scale-105 transition-transform duration-200 cursor-pointer">
                           {color}
                         </Badge>
                       ))}
