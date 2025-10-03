@@ -24,6 +24,11 @@ import NotFound from "./pages/NotFound";
 import ARVR from "./pages/ARVR";  // Import AR/VR page component
 import VolunteerDashboard from "./pages/VolunteerDashboard"; // Import Volunteer Dashboard
 import AboutMe from "./pages/AboutMe"; // Import About Me page
+import AboutMeSimple from "./pages/AboutMeSimple"; // Import simple test version
+import TestDashboard from "./pages/TestDashboard"; // Import test dashboard
+import PrivacyPolicy from "./pages/PrivacyPolicy"; // Import Privacy Policy page
+import TermsOfService from "./pages/TermsOfService"; // Import Terms of Service page
+import AboutUsPage from "./pages/AboutUsPage"; // Import About Us page
 import SupabaseConnectionTest from "./components/SupabaseConnectionTest"; // Import test component
 import Map from "./pages/Map"; // Import Map page
 import GameHub from "./components/GameHub"; // Import Game Hub
@@ -91,6 +96,14 @@ const App = () => (
                 </ProtectedRoute>
               } />  {/* Game Hub route protected */}
               <Route path="/test" element={<SupabaseConnectionTest />} />  {/* Test route */}
+              <Route path="/test-dashboard" element={
+                <ProtectedRoute>
+                  <TestDashboard />
+                </ProtectedRoute>
+              } />  {/* Test Dashboard route */}
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />  {/* Privacy Policy route */}
+              <Route path="/terms-of-service" element={<TermsOfService />} />  {/* Terms of Service route */}
+              <Route path="/about-us" element={<AboutUsPage />} />  {/* About Us route */}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

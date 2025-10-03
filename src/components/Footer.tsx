@@ -14,10 +14,10 @@ const Footer = () => {
   ];
 
   const resources = [
-    { name: "About Us", path: "/about" },
+    { name: "About Us", path: "/about-us" },
     { name: "Contact Us", path: "/contact" },
-    { name: "Privacy Policy", path: "/privacy" },
-    { name: "Terms of Service", path: "/terms" },
+    { name: "Privacy Policy", path: "/privacy-policy" },
+    { name: "Terms of Service", path: "/terms-of-service" },
     { name: "Marketplace", path: "/marketplace" }
   ];
 
@@ -117,8 +117,23 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="border-t border-white/10 pt-8 mt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-white/60">
-            <p>© 2025 Indian Tales. All rights reserved.</p>
-            <p>Developed  by <span className="text-primary font-semibold">Techify</span></p>
+            <div className="flex flex-col md:flex-row items-center gap-2 md:gap-4">
+              <p>© 2025 Indian Tales. All rights reserved.</p>
+              <div className="flex items-center gap-3">
+                <Link to="/privacy-policy" className="hover:text-primary transition-colors">
+                  Privacy Policy
+                </Link>
+                <span>•</span>
+                <Link to="/terms-of-service" className="hover:text-primary transition-colors">
+                  Terms of Service
+                </Link>
+                <span>•</span>
+                <Link to="/about-us" className="hover:text-primary transition-colors">
+                  About Us
+                </Link>
+              </div>
+            </div>
+            <p>Developed by <span className="text-primary font-semibold">Techify</span></p>
           </div>
         </div>
       </div>

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -32,6 +31,15 @@ const AboutMe = () => {
   const { user, userRole, userProfile, loading } = useAuth();
   const navigate = useNavigate();
   const [joinedDate, setJoinedDate] = useState<string>('');
+
+  // Debug logging
+  console.log('AboutMe component - Debug info:', {
+    user: user ? 'User exists' : 'No user',
+    userEmail: user?.email,
+    userRole,
+    loading,
+    userProfile: userProfile ? 'Profile exists' : 'No profile'
+  });
 
   // Mock data for achievements and stats (in a real app, this would come from your database)
   const userStats = {
@@ -95,8 +103,7 @@ const AboutMe = () => {
   if (!user) {
     return (
       <div className="min-h-screen flex flex-col">
-        <Navigation />
-        <div className="flex-1 flex items-center justify-center">
+        <div className="flex-1 flex items-center justify-center mt-16">
           <Card className="max-w-md mx-auto">
             <CardHeader className="text-center">
               <CardTitle>Authentication Required</CardTitle>
@@ -117,11 +124,10 @@ const AboutMe = () => {
 
   const currentStats = getCurrentStats();
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50">
-      <Navigation />
-      
-      <main className="container mx-auto px-4 py-8 mt-16">
+  try {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50">
+        <main className="container mx-auto px-4 py-8 mt-16">
         {/* Header Section */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-gradient mb-2">About Me</h1>
@@ -412,9 +418,27 @@ const AboutMe = () => {
         </div>
       </main>
       
-      <Footer />
-    </div>
-  );
+        <Footer />
+      </div>
+    );
+  } catch (error) {
+    console.error('AboutMe component error:', error);
+    return (
+      <div className="min-h-screen flex items-center justify-center mt-16">
+        <div className="text-center p-8 bg-red-50 rounded-lg max-w-md">
+          <h2 className="text-xl font-bold text-red-800 mb-4">Error Loading About Me</h2>
+          <p className="text-red-600 mb-4">There was an error loading the About Me page.</p>
+          <p className="text-sm text-gray-600">Check the browser console for details.</p>
+          <button 
+            onClick={() => window.location.reload()} 
+            className="mt-4 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+          >
+            Reload Page
+          </button>
+        </div>
+      </div>
+    );
+  }
 };
 
 export default AboutMe;
