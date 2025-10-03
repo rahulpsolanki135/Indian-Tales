@@ -36,7 +36,7 @@ const Navigation = () => {
           <Link to="/" className="flex items-center space-x-2 group">
             <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center shadow-md group-hover:shadow-[var(--shadow-glow)] transition-all duration-300">
               <img
-                src="/logo.png"
+                src="/assets/logos/logo.png"
                 alt="Logo"
                 className="object-cover w-10 h-10"
               />

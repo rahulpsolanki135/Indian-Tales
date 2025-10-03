@@ -1,0 +1,131 @@
+.heritage-slides-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  overflow-x: auto;
+  padding: 20px 0;
+}
+
+.heritage-slides {
+  display: flex;
+  gap: 20px;
+  min-width: fit-content;
+  padding: 0 20px;
+}
+
+.heritage-slide {
+  width: 80px;
+  height: 320px;
+  border-radius: 25px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.5s ease;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+.heritage-slide::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.7) 100%);
+  transition: all 0.3s ease;
+}
+
+.heritage-slide:hover {
+  width: 320px;
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform: translateY(-5px);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+.heritage-slide:hover::before {
+  background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.5) 100%);
+}
+
+.heritage-slide-text {
+  position: absolute;
+  left: 50%;
+  bottom: 25px;
+  color: white;
+  font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 13px;
+  transform: translateX(-50%) rotate(-90deg);
+  transition: all 0.5s ease;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+  z-index: 10;
+}
+
+.heritage-slide:hover .heritage-slide-text {
+  font-weight: 600;
+  font-size: 24px;
+  left: 20px;
+  bottom: 20px;
+  transform: translateX(0) rotate(0deg);
+  line-height: 1.2;
+  text-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .heritage-slides {
+    gap: 15px;
+    padding: 0 15px;
+  }
+  
+  .heritage-slide {
+    width: 60px;
+    height: 280px;
+  }
+  
+  .heritage-slide:hover {
+    width: 250px;
+  }
+  
+  .heritage-slide-text {
+    font-size: 11px;
+  }
+  
+  .heritage-slide:hover .heritage-slide-text {
+    font-size: 20px;
+    left: 15px;
+    bottom: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .heritage-slides-container {
+    padding: 10px 0;
+  }
+  
+  .heritage-slides {
+    gap: 10px;
+    padding: 0 10px;
+  }
+  
+  .heritage-slide {
+    width: 50px;
+    height: 240px;
+  }
+  
+  .heritage-slide:hover {
+    width: 200px;
+  }
+  
+  .heritage-slide-text {
+    font-size: 10px;
+    bottom: 20px;
+  }
+  
+  .heritage-slide:hover .heritage-slide-text {
+    font-size: 18px;
+    left: 12px;
+    bottom: 12px;
+  }
+}

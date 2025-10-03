@@ -2,7 +2,7 @@ import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
 import StatsSection from "@/components/StatsSection";
 import FeaturedSection from "@/components/FeaturedSection";
-import CulturalHighlights from "@/components/CulturalHighlights";
+import HeritageSlider from "@/components/HeritageSlider";
 import HeritageOfTheDay from "@/components/HeritageOfTheDay";
 import Footer from "@/components/Footer";
 
@@ -13,7 +13,7 @@ const Index = () => {
       <Hero />
       <FeaturedSection />
       <StatsSection />
-      <CulturalHighlights />
+      <HeritageSlider />
       <HeritageOfTheDay />
       <Footer />
     </div>

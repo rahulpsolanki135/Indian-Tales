@@ -29,7 +29,7 @@ const Footer = () => {
           <div>
             <div className="flex items-center space-x-2 mb-4">
                <img
-      src="/white logo.png"
+      src="/assets/logos/white-logo.png"
       alt="Logo"
       className="object-cover w-10 h-10"
     />
