@@ -24,6 +24,7 @@ const Navigation = () => {
     { name: "Gallery", path: "/gallery", icon: Camera },
     { name: "Marketplace", path: "/marketplace", icon: ShoppingBag },
     { name: "Blog", path: "/blog", icon: BookOpen },
+    { name: "About Me", path: "/about-me", icon: User, requireAuth: true },
     { name: "Contact", path: "/contact", icon: Mail },
   ];
 
@@ -68,14 +69,19 @@ const Navigation = () => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48 bg-background/95 backdrop-blur-md border border-border shadow-lg">
-                {othersItems.map((item) => (
-                  <DropdownMenuItem key={item.name} asChild>
-                    <Link to={item.path} className="flex items-center w-full hover:bg-primary/10 hover:text-primary transition-colors">
-                      {item.icon && <item.icon className="w-4 h-4 mr-2" />}
-                      {item.name}
-                    </Link>
-                  </DropdownMenuItem>
-                ))}
+                {othersItems.map((item) => {
+                  // Skip "About Me" if user is not authenticated
+                  if (item.requireAuth && !user) return null;
+                  
+                  return (
+                    <DropdownMenuItem key={item.name} asChild>
+                      <Link to={item.path} className="flex items-center w-full hover:bg-primary/10 hover:text-primary transition-colors">
+                        {item.icon && <item.icon className="w-4 h-4 mr-2" />}
+                        {item.name}
+                      </Link>
+                    </DropdownMenuItem>
+                  );
+                })}
               </DropdownMenuContent>
             </DropdownMenu>
             {/* Desktop Auth Section */}
@@ -88,10 +94,6 @@ const Navigation = () => {
                       Dashboard
                     </Button>
                   )}
-                  <Button variant="outline" size="sm" onClick={() => navigate('/about-me')}>
-                    <User className="h-4 w-4 mr-2" />
-                    About Me
-                  </Button>
                   <div className="flex items-center gap-2 text-sm px-3">
                     <span className="text-muted-foreground">
                       {userRole === 'volunteer' ? 'Heritage Guardian' : 'Heritage Explorer'}
@@ -158,20 +160,25 @@ const Navigation = () => {
               </div>
               
               {/* Others items */}
-              {othersItems.map((item, index) => (
-                <Link 
-                  key={item.name} 
-                  to={item.path} 
-                  onClick={() => setIsOpen(false)}
-                  style={{ animationDelay: `${(mainNavItems.length + index) * 50}ms` }}
-                  className="animate-slide-in"
-                >
-                  <Button variant="ghost" className="w-full justify-start hover:bg-primary/10 hover:text-primary transition-all duration-200 py-3 ml-4">
-                    {item.icon && <item.icon className="w-4 h-4 mr-3" />}
-                    <span className="text-sm font-medium">{item.name}</span>
-                  </Button>
-                </Link>
-              ))}
+              {othersItems.map((item, index) => {
+                // Skip "About Me" if user is not authenticated
+                if (item.requireAuth && !user) return null;
+                
+                return (
+                  <Link 
+                    key={item.name} 
+                    to={item.path} 
+                    onClick={() => setIsOpen(false)}
+                    style={{ animationDelay: `${(mainNavItems.length + index) * 50}ms` }}
+                    className="animate-slide-in"
+                  >
+                    <Button variant="ghost" className="w-full justify-start hover:bg-primary/10 hover:text-primary transition-all duration-200 py-3 ml-4">
+                      {item.icon && <item.icon className="w-4 h-4 mr-3" />}
+                      <span className="text-sm font-medium">{item.name}</span>
+                    </Button>
+                  </Link>
+                );
+              })}
               {/* Mobile Auth Section */}
               <div className="pt-4 mt-4 border-t border-border/50">
                 {user ? (
@@ -194,15 +201,6 @@ const Navigation = () => {
                           Volunteer Dashboard
                         </Button>
                       )}
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => { navigate('/about-me'); setIsOpen(false); }} 
-                        className="w-full py-3 border-primary/20 hover:bg-primary/10 hover:text-primary"
-                      >
-                        <User className="h-4 w-4 mr-2" />
-                        About Me
-                      </Button>
                       <Button 
                         variant="outline" 
                         size="sm" 
