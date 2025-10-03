@@ -30,6 +30,7 @@ const Navigation = () => {
     { key: 'blog', path: '/blog', icon: BookOpen },
     { key: 'map', path: '/map', icon: MapPin },
     { key: 'about', path: '/about-me', icon: User, requireAuth: true },
+    { key: 'volunteer_dashboard', path: '/volunteer-dashboard', icon: Shield, requireAuth: true, requireRole: 'volunteer' },
     { key: 'contact', path: '/contact', icon: Mail },
   ];
 
@@ -75,14 +76,16 @@ const Navigation = () => {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48 bg-background/95 backdrop-blur-md border border-border shadow-lg">
                 {othersItems.map((item) => {
-                  // Skip "About Me" if user is not authenticated
+                  // Skip items that require authentication if user is not authenticated
                   if (item.requireAuth && !user) return null;
+                  // Skip volunteer dashboard if user is not a volunteer
+                  if (item.requireRole === 'volunteer' && userRole !== 'volunteer') return null;
                   
                   return (
                     <DropdownMenuItem key={item.key} asChild>
                       <Link to={item.path} className="flex items-center w-full hover:bg-primary/10 hover:text-primary transition-colors">
                         {item.icon && <item.icon className="w-4 h-4 mr-2" />}
-                        {t(`nav.${item.key}`)}
+                        {item.key === 'volunteer_dashboard' ? t('nav.dashboard') : t(`nav.${item.key}`)}
                       </Link>
                     </DropdownMenuItem>
                   );
@@ -123,12 +126,6 @@ const Navigation = () => {
             <div className="flex items-center gap-2 ml-2">
               {user ? (
                 <>
-                  {userRole === 'volunteer' && (
-                    <Button variant="outline" size="sm" onClick={() => navigate('/volunteer-dashboard')}>
-                      <Shield className="h-4 w-4 mr-2" />
-                      {t('nav.dashboard')}
-                    </Button>
-                  )}
                   <div className="flex items-center gap-2 text-sm px-3">
                     <span className="text-muted-foreground">
                       {userRole === 'volunteer' ? t('roles.guardian') : t('roles.explorer')}
@@ -196,8 +193,10 @@ const Navigation = () => {
               
               {/* Others items */}
               {othersItems.map((item, index) => {
-                // Skip "About Me" if user is not authenticated
+                // Skip items that require authentication if user is not authenticated
                 if (item.requireAuth && !user) return null;
+                // Skip volunteer dashboard if user is not a volunteer
+                if (item.requireRole === 'volunteer' && userRole !== 'volunteer') return null;
                 
                 return (
                   <Link 
@@ -209,7 +208,9 @@ const Navigation = () => {
                   >
                     <Button variant="ghost" className="w-full justify-start hover:bg-primary/10 hover:text-primary transition-all duration-200 py-3 ml-4">
                       {item.icon && <item.icon className="w-4 h-4 mr-3" />}
-                      <span className="text-sm font-medium">{t(`nav.${item.key}`)}</span>
+                      <span className="text-sm font-medium">
+                        {item.key === 'volunteer_dashboard' ? t('nav.dashboard') : t(`nav.${item.key}`)}
+                      </span>
                     </Button>
                   </Link>
                 );
@@ -225,17 +226,6 @@ const Navigation = () => {
                       </span>
                     </div>
                     <div className="px-2 space-y-2">
-                      {userRole === 'volunteer' && (
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => { navigate('/volunteer-dashboard'); setIsOpen(false); }} 
-                          className="w-full py-3 border-primary/20 hover:bg-primary/10 hover:text-primary"
-                        >
-                          <Shield className="h-4 w-4 mr-2" />
-                          {t('nav.dashboard')}
-                        </Button>
-                      )}
                       <Button 
                         variant="outline" 
                         size="sm" 
