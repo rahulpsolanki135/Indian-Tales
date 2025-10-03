@@ -1,10 +1,13 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Calendar, Award } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { MapPin, Calendar, Award, X, Maximize2, RotateCcw, Info } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 
 const HeritageOfTheDay = () => {
   const navigate = useNavigate();
+  const [showVirtualTour, setShowVirtualTour] = useState(false);
 
   return (
     <section className="section-padding bg-gradient-to-br from-amber-50 to-orange-100">
@@ -72,10 +75,10 @@ const HeritageOfTheDay = () => {
 
                 <div className="flex gap-3">
                   <Button 
-                    className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
-                    onClick={() => navigate('/ARVR')}
+                    className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+                    onClick={() => setShowVirtualTour(true)}
                   >
-                    Take Virtual Tour
+                    🏛️ Launch AR Tour
                   </Button>
                   <Button 
                     variant="outline" 
@@ -90,6 +93,104 @@ const HeritageOfTheDay = () => {
           </Card>
         </div>
       </div>
+
+      {/* AR-like Virtual Tour Modal */}
+      <Dialog open={showVirtualTour} onOpenChange={setShowVirtualTour}>
+        <DialogContent className="max-w-6xl h-[90vh] p-0 overflow-hidden bg-black border-none">
+          <DialogHeader className="absolute top-4 left-4 right-4 z-10 flex flex-row items-center justify-between bg-black/50 backdrop-blur-md rounded-lg p-4">
+            <DialogTitle className="text-white text-xl font-bold flex items-center gap-2">
+              🏛️ AR Virtual Tour - Taj Mahal
+              <div className="flex items-center gap-1 bg-red-500 text-white px-2 py-1 rounded text-xs">
+                <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                LIVE
+              </div>
+            </DialogTitle>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-white hover:bg-white/20 p-2"
+                onClick={() => {
+                  const iframe = document.querySelector('#taj-mahal-tour') as HTMLIFrameElement;
+                  if (iframe) {
+                    iframe.src = iframe.src; // Reload iframe
+                  }
+                }}
+              >
+                <RotateCcw className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-white hover:bg-white/20 p-2"
+                onClick={() => setShowVirtualTour(false)}
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+          </DialogHeader>
+
+          {/* AR Tour Content */}
+          <div className="relative w-full h-full">
+            <iframe
+              id="taj-mahal-tour"
+              src="https://www.airpano.com/360photo/Taj-Mahal-India/"
+              className="w-full h-full border-none"
+              allow="fullscreen; gyroscope; accelerometer"
+              loading="lazy"
+            />
+            
+            {/* AR-like overlay elements */}
+            <div className="absolute top-20 left-4 bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow-lg max-w-xs animate-fade-in">
+              <div className="flex items-center gap-2 mb-2">
+                <Info className="w-4 h-4 text-blue-600" />
+                <span className="font-semibold text-sm">AR Information</span>
+              </div>
+              <p className="text-xs text-gray-700">
+                Use your mouse or touch to look around. Click and drag to explore the 360° view of this magnificent monument.
+              </p>
+            </div>
+
+            <div className="absolute bottom-4 left-4 right-4 bg-black/70 backdrop-blur-md rounded-lg p-4 text-white">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-bold mb-1">Taj Mahal - UNESCO World Heritage Site</h3>
+                  <div className="flex items-center gap-4 text-sm text-white/80">
+                    <span className="flex items-center gap-1">
+                      <MapPin className="w-3 h-3" />
+                      Agra, Uttar Pradesh, India
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Calendar className="w-3 h-3" />
+                      Built: 1632-1653 CE
+                    </span>
+                  </div>
+                </div>
+                <div className="flex flex-col items-end gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="bg-white/20 border-white/30 text-white hover:bg-white/30"
+                    onClick={() => window.open('https://www.airpano.com/360photo/Taj-Mahal-India/', '_blank')}
+                  >
+                    <Maximize2 className="w-3 h-3 mr-1" />
+                    Full Screen
+                  </Button>
+                  <div className="text-xs text-white/60">Powered by AirPano</div>
+                </div>
+              </div>
+            </div>
+
+            {/* AR-like scanning animation overlay */}
+            <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                <div className="w-24 h-24 border-2 border-orange-500 rounded-full animate-pulse opacity-50"></div>
+                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-16 h-16 border-2 border-orange-400 rounded-full animate-ping"></div>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 };

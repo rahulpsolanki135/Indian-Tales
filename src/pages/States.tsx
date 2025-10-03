@@ -217,56 +217,183 @@ const States = () => {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50">
       <Navigation />
-      <div className="pt-24 section-padding">
-        <div className="container mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">Explore India's Heritage</h1>
-          <p className="text-xl text-muted-foreground mb-8">
-            Discover the rich culture, heritage, and monuments of India's 28 states and 8 union territories.
-          </p>
-          <div className="rounded-2xl p-8 max-w-6xl mx-auto mb-10 bg-cream text-gray-800 shadow-lg shadow-yellow-300/40">
-            <p className="text-lg mb-6 text-blue-900 font-semibold">
-              Click on any state or union territory to explore its heritage, culture, and famous monuments!
+      <div className="pt-24 pb-16 px-4">
+        <div className="container mx-auto">
+          {/* Enhanced Header Section */}
+          <div className="text-center mb-16">
+            <div className="inline-flex items-center gap-2 bg-orange-100 text-orange-800 px-4 py-2 rounded-full mb-6">
+              <Star className="w-5 h-5" />
+              <span className="font-semibold">India's Heritage Map</span>
+            </div>
+            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+              Explore India's Living Heritage
+            </h1>
+            <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
+              Journey through 28 states and 8 union territories, each with unique cultures, monuments, and traditions 
+              that have flourished for millennia.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {stateUTInfo.map((item) => (
-                <div
-                  key={item.name}
-                  className="bg-white rounded-lg shadow-md p-4 text-left hover:shadow-lg hover:scale-105 transition-all duration-300 cursor-pointer border-l-4 border-orange-500"
-                  onClick={() => handleStateClick(item)}
-                >
-                  <div className="flex items-center mb-2">
-                    <MapPin className="text-orange-500 mr-2" size={18} />
-                    <h2 className="text-lg font-semibold text-gray-800">{item.name}</h2>
-                  </div>
-                  <div className="flex items-center text-gray-600 mb-2">
-                    <Building className="mr-2" size={14} />
-                    <p className="text-sm">Capital: {item.capital}</p>
-                  </div>
-                  <div className="flex items-center justify-between mt-3">
-                    <Badge variant="outline" className="text-xs">
-                      Est. {item.established}
-                    </Badge>
-                    <ArrowRight className="text-orange-500" size={16} />
-                  </div>
-                </div>
-              ))}
+            <div className="flex items-center justify-center gap-8 text-sm text-gray-500 mb-8">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
+                <span>28 States</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                <span>8 Union Territories</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                <span>5000+ Years of Heritage</span>
+              </div>
             </div>
           </div>
 
-          {/* Keep the existing map section */}
-          <div className="max-w-5xl mx-auto rounded-2xl overflow-hidden shadow-lg">
-            <iframe
-              title="Interactive India Map"
-              src="https://www.google.com/maps/d/embed?mid=1qljNjqtJ0nkzEDCaESC6M_kkVhmU7vs&ehbc=2E312F" 
-              width="100%"
-              height="480"
-              className="border-0"
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            ></iframe>
+          {/* Enhanced States Grid Section */}
+          <div className="mb-16">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold text-gray-800 mb-4">Interactive Heritage Explorer</h2>
+              <p className="text-gray-600 max-w-2xl mx-auto">
+                Click on any state or union territory to discover its rich heritage, iconic monuments, and cultural treasures.
+              </p>
+            </div>
+            
+            <div className="bg-white/70 backdrop-blur-sm rounded-3xl p-8 shadow-2xl border border-orange-200/50">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {stateUTInfo.map((item, index) => (
+                  <div
+                    key={item.name}
+                    className="group bg-white rounded-xl shadow-md hover:shadow-xl p-5 text-left hover:-translate-y-2 transition-all duration-300 cursor-pointer border border-orange-100 hover:border-orange-300 animate-fade-in"
+                    style={{ animationDelay: `${index * 50}ms` }}
+                    onClick={() => handleStateClick(item)}
+                  >
+                    <div className="flex items-center mb-3">
+                      <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-full flex items-center justify-center mr-3 group-hover:scale-110 transition-transform">
+                        <MapPin className="text-white" size={18} />
+                      </div>
+                      <div>
+                        <h2 className="text-lg font-bold text-gray-800 group-hover:text-orange-600 transition-colors">
+                          {item.name}
+                        </h2>
+                        <div className="flex items-center text-gray-500 text-sm">
+                          <Building className="mr-1" size={12} />
+                          <span>{item.capital}</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center justify-between mt-4">
+                      <Badge 
+                        variant="outline" 
+                        className="text-xs bg-orange-50 border-orange-200 text-orange-700 group-hover:bg-orange-100 transition-colors"
+                      >
+                        Est. {item.established}
+                      </Badge>
+                      <div className="flex items-center text-orange-500 group-hover:text-orange-600 transition-colors">
+                        <span className="text-sm font-medium mr-2">Explore</span>
+                        <ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />
+                      </div>
+                    </div>
+
+                    {/* Hover overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-orange-500/10 to-red-500/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Enhanced Map Section */}
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-800 mb-4">Interactive India Map</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto mb-8">
+              Explore India's geographical diversity and heritage locations through our interactive map experience.
+            </p>
+          </div>
+
+          <div className="relative max-w-6xl mx-auto">
+            {/* Map Container with Enhanced Styling */}
+            <div className="relative bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-orange-200/50 hover:border-orange-300/70 transition-all duration-500">
+              {/* Map Header */}
+              <div className="bg-gradient-to-r from-orange-500 to-red-500 p-4 text-white">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+                      <Globe className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-lg">India Heritage Map</h3>
+                      <p className="text-sm text-orange-100">Interactive exploration of cultural sites</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <div className="flex items-center gap-1">
+                      <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                      <span>Live Map</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Map Content */}
+              <div className="relative">
+                <iframe
+                  title="Interactive India Heritage Map"
+                  src="https://www.google.com/maps/d/embed?mid=1qljNjqtJ0nkzEDCaESC6M_kkVhmU7vs&ehbc=2E312F" 
+                  width="100%"
+                  height="600"
+                  className="border-0"
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                ></iframe>
+
+                {/* Map Overlay Controls */}
+                <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end">
+                  <div className="bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow-lg">
+                    <div className="text-sm font-medium text-gray-800 mb-1">Heritage Sites</div>
+                    <div className="text-xs text-gray-600">Click markers to explore locations</div>
+                  </div>
+                  
+                  <div className="flex gap-2">
+                    <Button 
+                      size="sm" 
+                      className="bg-white/90 hover:bg-white text-gray-800 shadow-lg"
+                      onClick={() => {
+                        const iframe = document.querySelector('iframe') as HTMLIFrameElement;
+                        if (iframe) {
+                          iframe.src = iframe.src; // Refresh map
+                        }
+                      }}
+                    >
+                      <ArrowRight className="w-4 h-4 mr-1" />
+                      Refresh
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Map Statistics */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 text-center shadow-lg border border-orange-100">
+                <div className="text-2xl font-bold text-orange-600 mb-1">42</div>
+                <div className="text-sm text-gray-600">UNESCO Sites</div>
+              </div>
+              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 text-center shadow-lg border border-red-100">
+                <div className="text-2xl font-bold text-red-600 mb-1">5000+</div>
+                <div className="text-sm text-gray-600">Heritage Sites</div>
+              </div>
+              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 text-center shadow-lg border border-yellow-100">
+                <div className="text-2xl font-bold text-yellow-600 mb-1">36</div>
+                <div className="text-sm text-gray-600">States & UTs</div>
+              </div>
+              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-4 text-center shadow-lg border border-green-100">
+                <div className="text-2xl font-bold text-green-600 mb-1">1000+</div>
+                <div className="text-sm text-gray-600">Monuments</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
