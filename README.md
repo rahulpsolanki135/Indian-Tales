@@ -1,50 +1,108 @@
-# Darohar Digital — Indians Tales
+# Indian Tales — SIH 2025 Idea Submission & Prototype
 
-> A community-driven digital heritage site and marketplace showcasing India's cities, heritage, festivals, and cultural assets.
+Live demo: https://indiantales.vercel.app/
 
-This repository powers the Darohar Digital (a.k.a. "Indians Tales") front-end and site content. It is a Vite + React + TypeScript project with Supabase integrations and content organized under `public/` and `docs/`.
+Short summary
+---------------
 
-## Key features
+Indian Tales is a prototype platform to preserve, celebrate, and share India's cultural heritage. This repository contains the SIH 2025 idea submission and the prototype front-end built with React + TypeScript and Vite. The site showcases heritage sites, festival calendars, AR/VR experiences, an artisan marketplace, and a volunteer dashboard for community contribution.
 
-- Browse curated heritage sites, cities, festivals, and galleries
-- Volunteer dashboard and tools for content contributors
-- Marketplace and cart/checkout flows
-- Supabase-backed authentication and data storage (supabase folder + scripts)
-- Progressive, mobile-friendly UI built with Tailwind CSS and Vite
+Goal (SIH 2025)
+-----------------
 
-## Tech stack
+- Submit a working idea & prototype for the Smart India Hackathon 2025 under the Heritage & Culture theme.
+- Demonstrate a clear problem statement: many heritage assets are undocumented and under-promoted; communities need accessible digital tools to preserve their stories.
+- Deliverables for SIH: prototype web app, documentation, migration scripts for Supabase, and a short demo video.
 
-- Frontend: React + TypeScript
-- Bundler/dev server: Vite
-- Styling: Tailwind CSS
-- Backend-as-a-Service: Supabase (for auth, database, storage)
-- Package managers: npm / pnpm / Bun (project contains `package.json` and `bun.lockb`)
+Team & Roles
+-------------
 
-## Quick start (Windows PowerShell)
+Team Techify — contributors and primary responsibilities:
 
-1. Clone the repository and open the project folder.
+- Parth Athu — Full Stack Developer (Frontend & Backend architecture, integrations)
+- Kabir Juneja — Full Stack Developer (Database design, APIs, authentication)
+- Rahul Solanki — UI/UX Designer (Visual design, accessibility, animations)
+- Sunny Regar — AR/VR & Interactive Features (3D experiences and maps)
+- Jiya Bhanushali — Research & Presentation (content, documentation)
+- Dhruv Vaghela — Backend & Security (Supabase, RLS, auth)
+
+Why this idea matters
+----------------------
+
+- Cultural preservation at scale: a single platform to capture stories, images, and context for heritage sites across India.
+- Community-powered: volunteers and local contributors can add content and validate entries.
+- Technology-enabled experiences: AR/VR helpers, interactive maps, festival calendars, and an e-commerce channel for artisans.
+
+Prototype highlights
+--------------------
+
+- Responsive React + TypeScript front-end scaffolded with Vite.
+- Tailwind CSS for rapid styling and Radix UI components for accessibility.
+- Supabase used for authentication, storage, and database (migrations included under `supabase/`).
+- Key pages: Home, About (Team), Heritage, Gallery, Festivals, Marketplace, Volunteer Dashboard.
+
+Journey — Fun, Learning & Progress
+----------------------------------
+
+This project began as an idea during the Smart India Hackathon preparations and evolved through rapid prototyping:
+
+1. Ideation — We defined the problem: heritage documentation and community participation gaps.
+2. Team formation — Assembled a multidisciplinary team with dev, design, and domain expertise.
+3. Prototyping — Built core pages (About, Heritage list, Gallery) and integrated Supabase for quick backend functionality.
+4. AR/VR experiments — Added a basic AR viewer and interactive map samples to show potential immersive features.
+5. Refinement — UX polish, responsive behaviour, and volunteer flows.
+
+What we learned (fun & learning)
+--------------------------------
+
+- Rapid prototyping is powerful: we were able to iterate UI and data flows quickly with Vite + React.
+- Supabase accelerates backend work: auth, storage, and RLS reduced setup time.
+- Accessibility and responsive design require intentional choices; we prioritized Radix UI and Tailwind utilities.
+- AR/VR adds excitement but needs careful performance and device testing — a valuable next-phase work item.
+
+How to run locally (Windows PowerShell)
+--------------------------------------
+
+1. Clone the repo and open the folder.
+
+```powershell
+git clone <YOUR_REPO_URL>
+cd "Indians Tales"
+```
 
 2. Install dependencies (pick one):
 
-PowerShell - npm
-
 ```powershell
 npm install
-```
-
-PowerShell - pnpm
-
-```powershell
+# or
 pnpm install
-```
-
-PowerShell - bun
-
-```powershell
+# or
 bun install
 ```
 
-3. Start the dev server (typical scripts):
+3. Create a `.env.local` with your Supabase keys (if you want auth/storage):
+4. Start the dev server:
+
+```powershell
+npm run dev
+```
+
+Available npm scripts (exact from `package.json`):
+
+```powershell
+npm run dev        # start Vite dev server
+npm run build      # build for production (vite build)
+npm run build:dev  # build using development mode
+npm run lint       # run ESLint across the repo
+npm run preview    # preview production build locally
+```
+
+```
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=public-anon-key
+```
+
+4. Start the dev server:
 
 ```powershell
 npm run dev
@@ -54,95 +112,36 @@ pnpm dev
 bun dev
 ```
 
-Note: Exact script names live in `package.json`. If a script name differs, use the commands listed in that file (for example `dev`, `start`, `preview`, etc.).
+Notes
+-----
 
-## Environment & Supabase
+- Live demo is deployed at: https://indiantales.vercel.app/
+- Supabase migrations and sample SQL are available in `supabase/` and `scripts/supabase/`.
+- The project currently uses placeholder images for team photos — replace files in `public/assets/images/` as needed.
 
-This project expects a Supabase backend for auth and some data. Look inside the `supabase/` folder for migration SQL and `config.toml` examples. Common environment variables you may need:
+Helpful docs & submission files
+-------------------------------
 
-- SUPABASE_URL
-- SUPABASE_ANON_KEY
-- VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY (if prefixed for Vite)
+- SIH submission one-pager: `docs/submission/SIH_SUBMISSION.html`
+- Contribution guidelines: `.github/CONTRIBUTING.md`
+- License: `LICENSE`
 
-Create a `.env` or `.env.local` in the project root (do not commit secrets) and add the required keys.
+Contributing & Next steps
+--------------------------
 
-Example `.env` (do not commit):
+- Add real content for heritage entries and festival data.
+- Improve AR/VR performance and broaden device testing.
+- Add CI checks for lint/type and a preview deploy step for PRs.
 
-```
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=public-anon-key
-```
+Acknowledgements
+----------------
 
-To populate a local Supabase instance or production DB, check `supabase/migrations/` and the SQL sample files in `scripts/supabase/`.
-
-## Project structure (important folders)
-
-- `src/` — application source code (components, pages, contexts, hooks)
-- `public/` — static assets (images, logos, icons)
-- `docs/` — guides, design and content docs (see `docs/guides`)
-- `supabase/` — Supabase project config and migrations
-- `scripts/supabase/` — helpful SQL and sample data scripts
-- `components/` — reusable UI components (inside `src/components`)
-
-Browse `src/pages` to see available routes and page components (Index, About, Gallery, Heritage, Marketplace, Volunteer Dashboard, etc.).
-
-## Development notes
-
-- Follow TypeScript and linting rules defined in `tsconfig.*` and `eslint.config.js`.
-- Tailwind configuration is at `tailwind.config.ts`.
-- Vite config is at `vite.config.ts`.
-- Run any project-specific tests or utilities found under `scripts/testing/`.
-
-## Building and previewing
-
-Build for production:
-
-```powershell
-npm run build
-# or
-pnpm build
-# or
-bun build
-```
-
-Preview locally (after build):
-
-```powershell
-npm run preview
-# or
-pnpm preview
-# or
-bun preview
-```
-
-## Contributing
-
-We welcome contributions. Suggested flow:
-
-1. Fork the repository or create a branch off `main`.
-2. Install dependencies and run the dev server.
-3. Add or fix features, run linters and type checks.
-4. Open a pull request with a clear description and linked issue (if any).
-
-Please include screenshots or short recordings for UI changes. If your change requires backend updates (database schema, new Supabase policies), include migration SQL and a short migration plan.
-
-## Notes & TODOs
-
-- Add a LICENSE file (project currently does not include a license file in the repository root).
-- Document exact `package.json` scripts and CI steps if you add CI.
-- If you use Bun for development, consider adding a `bun.lockb`-specific CI path.
-
-## Where to find more docs
-
-- In-repo documentation: `docs/` and `docs/guides/` contain content briefs and contribution guidelines.
-- Supabase setup: `docs/setup/` and `supabase/` have details and SQL.
+Built by Team Techify — where heritage meets innovation.
 
 ---
 
-If you'd like, I can:
+If you'd like, I can also:
+- Add a one-page submission PDF for SIH summarizing goals and demo steps.
+- Create a small CONTRIBUTING.md with a PR checklist.
+- Add a LICENSE file (MIT or Apache) and prepare a branch/PR for you.
 
-- Add a LICENSE file (MIT/Apache) and commit it.
-- Add a small CONTRIBUTING.md with PR checklist.
-- Extract the actual script names from `package.json` and update the README commands to match the repo exactly.
-
-Tell me which of those you'd like me to do next.
