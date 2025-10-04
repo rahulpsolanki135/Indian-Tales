@@ -68,7 +68,7 @@ After adding your photo:
 ## 🎨 **The photo will display with:**
 - Responsive sizing (264px-320px height)
 - Gradient overlay for text readability
-- "Team Techify" and "Smart India Hackathon 2024" overlay text
+- "Team Techify" and "Smart India Hackathon 2025" overlay text
 - Smooth rounded corners and shadow
 
 ---

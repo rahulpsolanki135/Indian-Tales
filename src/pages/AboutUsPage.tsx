@@ -88,7 +88,7 @@ const AboutUsPage = () => {
     {
       phase: "Ideation",
       title: "Smart India Hackathon Registration",
-      description: "Registered for SIH 2024 under Heritage & Culture theme",
+  description: "Registered for SIH 2025 under Heritage & Culture theme",
       icon: Trophy,
       color: "text-yellow-600",
       bgColor: "bg-yellow-100"
@@ -214,23 +214,23 @@ const AboutUsPage = () => {
   <Card className="border-2 border-primary/20 shadow-lg bg-gradient-to-br from-white/80 to-orange-50/60 backdrop-blur-sm overflow-hidden rounded-2xl">
     <CardContent className="p-0">
               <div className="relative">
-                <img 
+                  <img 
                   src="/assets/images/team-techify.jpg" 
-                  alt="Team Techify - Smart India Hackathon 2024"
+                  alt="Team Techify - Smart India Hackathon 2025"
                   className="w-full h-64 md:h-80 object-cover"
                   onError={(e) => {
                     // First try the placeholder SVG, then fallback to inline SVG
                     if (e.currentTarget.src.includes('team-techify.jpg')) {
                       e.currentTarget.src = "/assets/images/team-techify-placeholder.svg";
                     } else if (e.currentTarget.src.includes('placeholder.svg')) {
-                      e.currentTarget.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='400' viewBox='0 0 800 400'%3E%3Cdefs%3E%3ClinearGradient id='grad1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23ff6b35;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23f7931e;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='400' fill='url(%23grad1)'/%3E%3Ccircle cx='400' cy='150' r='60' fill='rgba(255,255,255,0.2)'/%3E%3Crect x='340' y='120' width='120' height='60' rx='30' fill='rgba(255,255,255,0.2)'/%3E%3Ctext x='400' y='250' text-anchor='middle' dy='0.3em' fill='white' font-family='Arial, sans-serif' font-size='28' font-weight='bold'%3ETeam Techify%3C/text%3E%3Ctext x='400' y='290' text-anchor='middle' dy='0.3em' fill='rgba(255,255,255,0.8)' font-family='Arial, sans-serif' font-size='16'%3ESmart India Hackathon 2024%3C/text%3E%3Ctext x='400' y='350' text-anchor='middle' dy='0.3em' fill='rgba(255,255,255,0.6)' font-family='Arial, sans-serif' font-size='12'%3EAdd your team photo to replace this placeholder%3C/text%3E%3C/svg%3E";
+                      e.currentTarget.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='400' viewBox='0 0 800 400'%3E%3Cdefs%3E%3ClinearGradient id='grad1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23ff6b35;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23f7931e;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='400' fill='url(%23grad1)'/%3E%3Ccircle cx='400' cy='150' r='60' fill='rgba(255,255,255,0.2)'/%3E%3Crect x='340' y='120' width='120' height='60' rx='30' fill='rgba(255,255,255,0.2)'/%3E%3Ctext x='400' y='250' text-anchor='middle' dy='0.3em' fill='white' font-family='Arial, sans-serif' font-size='28' font-weight='bold'%3ETeam Techify%3C/text%3E%3Ctext x='400' y='290' text-anchor='middle' dy='0.3em' fill='rgba(255,255,255,0.8)' font-family='Arial, sans-serif' font-size='16'%3ESmart India Hackathon 2025%3C/text%3E%3Ctext x='400' y='350' text-anchor='middle' dy='0.3em' fill='rgba(255,255,255,0.6)' font-family='Arial, sans-serif' font-size='12'%3EAdd your team photo to replace this placeholder%3C/text%3E%3C/svg%3E";
                     }
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                 <div className="absolute bottom-4 left-4 text-white">
                   <h3 className="text-xl font-bold mb-1">Team Techify</h3>
-                  <p className="text-sm opacity-90">Smart India Hackathon 2024 - Heritage & Culture</p>
+                  <p className="text-sm opacity-90">Smart India Hackathon 2025 - Heritage & Culture</p>
                 </div>
               </div>
             </CardContent>

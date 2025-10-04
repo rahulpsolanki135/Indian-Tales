@@ -8,7 +8,7 @@ Your About Us page has been completely transformed into a professional Team Tech
 
 1. **Hero Section with Team Branding**
    - Prominent Team Techify branding with gradient text
-   - Smart India Hackathon 2024 positioning
+   - Smart India Hackathon 2025 positioning
    - Heritage & Culture theme highlighting
 
 2. **Team Photo Integration**
@@ -48,7 +48,7 @@ Your About Us page has been completely transformed into a professional Team Tech
    - Hover animations and gradient backgrounds
 
 7. **Hackathon Pride Section**
-   - Smart India Hackathon 2024 celebration
+   - Smart India Hackathon 2025 celebration
    - Heritage & Culture theme emphasis
    - Mission statement and badges
 
@@ -106,7 +106,7 @@ Your About Us page is now:
 - ✅ **Animated and interactive**
 - ✅ **Easy to maintain**
 
-The page perfectly showcases your team's skills, journey, and technology stack for the Smart India Hackathon 2024!
+The page perfectly showcases your team's skills, journey, and technology stack for the Smart India Hackathon 2025!
 
 **File Location:** `src/pages/AboutUsPage.tsx`
 **Route:** Visit `/about` to see the page live
