@@ -1,77 +1,148 @@
-# Indian Tales - Cultural Heritage Platform
+# Darohar Digital — Indians Tales
 
-## Project Overview
+> A community-driven digital heritage site and marketplace showcasing India's cities, heritage, festivals, and cultural assets.
 
-**Indian Tales** is a comprehensive digital platform celebrating India's rich cultural heritage, traditions, and diverse legacy. Experience virtual tours, explore heritage sites, connect with artisans, and immerse yourself in the timeless stories of India.
+This repository powers the Darohar Digital (a.k.a. "Indians Tales") front-end and site content. It is a Vite + React + TypeScript project with Supabase integrations and content organized under `public/` and `docs/`.
 
-## Project info
+## Key features
 
-**URL**: https://lovable.dev/projects/f0bf1aa8-934d-4c47-ba00-48d72d459d1a
+- Browse curated heritage sites, cities, festivals, and galleries
+- Volunteer dashboard and tools for content contributors
+- Marketplace and cart/checkout flows
+- Supabase-backed authentication and data storage (supabase folder + scripts)
+- Progressive, mobile-friendly UI built with Tailwind CSS and Vite
 
-## How can I edit this code?
+## Tech stack
 
-There are several ways of editing your application.
+- Frontend: React + TypeScript
+- Bundler/dev server: Vite
+- Styling: Tailwind CSS
+- Backend-as-a-Service: Supabase (for auth, database, storage)
+- Package managers: npm / pnpm / Bun (project contains `package.json` and `bun.lockb`)
 
-**Use Lovable**
+## Quick start (Windows PowerShell)
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/f0bf1aa8-934d-4c47-ba00-48d72d459d1a) and start prompting.
+1. Clone the repository and open the project folder.
 
-Changes made via Lovable will be committed automatically to this repo.
+2. Install dependencies (pick one):
 
-**Use your preferred IDE**
+PowerShell - npm
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```powershell
+npm install
 ```
 
-**Edit a file directly in GitHub**
+PowerShell - pnpm
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```powershell
+pnpm install
+```
 
-**Use GitHub Codespaces**
+PowerShell - bun
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```powershell
+bun install
+```
 
-## What technologies are used for this project?
+3. Start the dev server (typical scripts):
 
-This project is built with:
+```powershell
+npm run dev
+# or
+pnpm dev
+# or
+bun dev
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Note: Exact script names live in `package.json`. If a script name differs, use the commands listed in that file (for example `dev`, `start`, `preview`, etc.).
 
-## How can I deploy this project?
+## Environment & Supabase
 
-Simply open [Lovable](https://lovable.dev/projects/f0bf1aa8-934d-4c47-ba00-48d72d459d1a) and click on Share -> Publish.
+This project expects a Supabase backend for auth and some data. Look inside the `supabase/` folder for migration SQL and `config.toml` examples. Common environment variables you may need:
 
-## Can I connect a custom domain to my Lovable project?
+- SUPABASE_URL
+- SUPABASE_ANON_KEY
+- VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY (if prefixed for Vite)
 
-Yes, you can!
+Create a `.env` or `.env.local` in the project root (do not commit secrets) and add the required keys.
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+Example `.env` (do not commit):
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+```
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=public-anon-key
+```
+
+To populate a local Supabase instance or production DB, check `supabase/migrations/` and the SQL sample files in `scripts/supabase/`.
+
+## Project structure (important folders)
+
+- `src/` — application source code (components, pages, contexts, hooks)
+- `public/` — static assets (images, logos, icons)
+- `docs/` — guides, design and content docs (see `docs/guides`)
+- `supabase/` — Supabase project config and migrations
+- `scripts/supabase/` — helpful SQL and sample data scripts
+- `components/` — reusable UI components (inside `src/components`)
+
+Browse `src/pages` to see available routes and page components (Index, About, Gallery, Heritage, Marketplace, Volunteer Dashboard, etc.).
+
+## Development notes
+
+- Follow TypeScript and linting rules defined in `tsconfig.*` and `eslint.config.js`.
+- Tailwind configuration is at `tailwind.config.ts`.
+- Vite config is at `vite.config.ts`.
+- Run any project-specific tests or utilities found under `scripts/testing/`.
+
+## Building and previewing
+
+Build for production:
+
+```powershell
+npm run build
+# or
+pnpm build
+# or
+bun build
+```
+
+Preview locally (after build):
+
+```powershell
+npm run preview
+# or
+pnpm preview
+# or
+bun preview
+```
+
+## Contributing
+
+We welcome contributions. Suggested flow:
+
+1. Fork the repository or create a branch off `main`.
+2. Install dependencies and run the dev server.
+3. Add or fix features, run linters and type checks.
+4. Open a pull request with a clear description and linked issue (if any).
+
+Please include screenshots or short recordings for UI changes. If your change requires backend updates (database schema, new Supabase policies), include migration SQL and a short migration plan.
+
+## Notes & TODOs
+
+- Add a LICENSE file (project currently does not include a license file in the repository root).
+- Document exact `package.json` scripts and CI steps if you add CI.
+- If you use Bun for development, consider adding a `bun.lockb`-specific CI path.
+
+## Where to find more docs
+
+- In-repo documentation: `docs/` and `docs/guides/` contain content briefs and contribution guidelines.
+- Supabase setup: `docs/setup/` and `supabase/` have details and SQL.
+
+---
+
+If you'd like, I can:
+
+- Add a LICENSE file (MIT/Apache) and commit it.
+- Add a small CONTRIBUTING.md with PR checklist.
+- Extract the actual script names from `package.json` and update the README commands to match the repo exactly.
+
+Tell me which of those you'd like me to do next.
